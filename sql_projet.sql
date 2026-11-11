@@ -1,11 +1,11 @@
-DROP TABLE IF EXISTS Etape;
-DROP TABLE IF EXISTS Lieu;
-DROP TABLE IF EXISTS Transport;
-DROP TABLE IF EXISTS Mission;
-DROP TABLE IF EXISTS Agent;
+DROP TABLE IF EXISTS etape;
+DROP TABLE IF EXISTS lieu;
+DROP TABLE IF EXISTS transport;
+DROP TABLE IF EXISTS mission;
+DROP TABLE IF EXISTS agent;
 
-CREATE TABLE Agent(
-   id_agent COUNTER,
+CREATE TABLE agent (
+   id_agent AUTO_INCREMENT,
    nom_agent VARCHAR(50) NOT NULL,
    prenom_agent VARCHAR(50) NOT NULL,
    adresse_agent VARCHAR(50) NOT NULL,
@@ -13,8 +13,8 @@ CREATE TABLE Agent(
    PRIMARY KEY(id_agent)
 );
 
-CREATE TABLE Mission(
-    id_mission COUNTER,
+CREATE TABLE mission (
+    id_mission AUTO-INCREMENT,
     libelle_mission VARCHAR(50) NOT NULL,
     date_debut DATE NOT NULL,
     date_fin DATE NOT NULL,
@@ -24,21 +24,21 @@ CREATE TABLE Mission(
         FOREIGN KEY (agent_id) REFERENCES Agent(id_agent)
 );
 
-CREATE TABLE Transport(
-    id_transport COUNTER,
+CREATE TABLE transport (
+    id_transport AUTO_INCREMENT,
     nom_transport VARCHAR(50) NOT NULL,
     taux_co2_km DECIMAL(10,2) NOT NULL,
     PRIMARY KEY(id_transport)
 );
 
-CREATE TABLE Lieu(
-    id_lieu COUNTER,
+CREATE TABLE lieu (
+    id_lieu AUTO_INCREMENT,
     nom_lieu VARCHAR(50) NOT NULL,
     PRIMARY KEY(id_lieu)
 );
 
-CREATE TABLE Etape(
-    id_etape COUNTER,
+CREATE TABLE etape (
+    id_etape AUTO_INCREMENT,
     num_ordre INT NOT NULL,
     distance_km INT NOT NULL,
     transport_id INT NOT NULL,
