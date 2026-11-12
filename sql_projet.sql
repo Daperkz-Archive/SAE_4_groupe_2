@@ -55,3 +55,16 @@ CREATE TABLE etape (
     CONSTRAINT fk_mission_etape
         FOREIGN KEY(mission_id) REFERENCES mission(id_mission)
 );
+
+
+INSERT INTO agent(id_agent, nom_agent, prenom_agent, adresse_agent, telephone_agent) VALUES
+    (NULL, "Marx", "Pablo", "6 Rue Etienne Jodelle, 75018 Paris", "+33671010656"),
+    (NULL, "Bonnot", "Louis", "15 Rue Lemercier, 75017 Paris", "+33765456913"),
+    (NULL, "Avril", "Irène", "105 Rue Nollet, 75017 Paris", "+33710777099") ,
+    (NULL, "Poulain", "Angela", "12 Rue Paul Bodin, 75017 Paris", "+33611376109"),
+    (NULL, "Dushesne", "François-René", "7 Cité des Trois Bornes, 75011 Paris", "+33647516042"),
+    (NULL, "Audibert", "Marianne", "16 Rue Lord Byron, 75008 Paris", "+33787476891"),
+    (NULL, "Chauvet", "Justin", "15 Av. Beaucour, 75008 Paris", "+33738268335"),
+    (NULL, "Vernet", "Sandie", "7 Rue Portalis, 75008 Paris", "+33726856065"),
+    (NULL, "Dreyfus", "Muriel", "10 Rue Claude Pouillet, 75017 Paris", "+33639566017"),
+    (NULL, "Blaise", "Pascal", "2 Imp. Marie Blanche, 75018 Paris", "+33772669800");
