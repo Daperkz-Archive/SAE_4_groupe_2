@@ -96,3 +96,37 @@ INSERT INTO lieu (id_lieu, nom_lieu) VALUES
     (NULL, 'Montpellier');
 
 
+INSERT INTO mission (id_mission, libelle_mission, date_debut, date_fin, agent_id) VALUES
+    (NULL, 'Conference informatique', '2026-01-15', '2026-01-17', 1),
+    (NULL, 'Reunion laboratoire', '2026-02-03', '2026-02-04', 2),
+    (NULL, 'Formation scientifique', '2026-02-12', '2026-02-14', 3),
+    (NULL, 'Colloque environnement', '2026-03-05', '2026-03-07', 4),
+    (NULL, 'Seminaire informatique', '2026-03-18', '2026-03-20', 5),
+    (NULL, 'Visite partenaire', '2026-04-08', '2026-04-09', 6),
+    (NULL, 'Conference recherche', '2026-04-21', '2026-04-23', 7),
+    (NULL, 'Formation professionnelle', '2026-05-11', '2026-05-13', 8),
+    (NULL, 'Reunion scientifique', '2026-05-25', '2026-05-26', 9),
+    (NULL, 'Projet collaboratif', '2026-06-02', '2026-06-05', 10);
+
+
+INSERT INTO etape (id_etape, num_ordre, distance_km, transport_id, lieu_id, lieu_1_id, mission_id) VALUES
+    (NULL, 1, 465, 3, 1, 2, 1),
+    (NULL, 2, 465, 3, 2, 1, 1),
+    (NULL, 1, 225, 1, 1, 4, 2),
+    (NULL, 2, 225, 1, 4, 1, 2),
+    (NULL, 1, 600, 10, 1, 5, 3),
+    (NULL, 2, 600, 10, 5, 1, 3),
+    (NULL, 1, 680, 4, 1, 6, 4),
+    (NULL, 2, 680, 4, 6, 1, 4),
+    (NULL, 1, 385, 3, 1, 7, 5),
+    (NULL, 2, 385, 3, 7, 1, 5),
+    (NULL, 1, 465, 2, 1, 2, 6),
+    (NULL, 2, 465, 2, 2, 1, 6),
+    (NULL, 1, 490, 5, 1, 8, 7),
+    (NULL, 2, 490, 5, 8, 1, 7),
+    (NULL, 1, 930, 4, 1, 9, 8),
+    (NULL, 2, 930, 4, 9, 1, 8),
+    (NULL, 1, 750, 10, 1, 10, 9),
+    (NULL, 2, 750, 10, 10, 1, 9),
+    (NULL, 1, 775, 3, 1, 3, 10),
+    (NULL, 2, 775, 3, 3, 1, 10);
