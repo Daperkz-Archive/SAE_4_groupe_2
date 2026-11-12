@@ -5,7 +5,7 @@ DROP TABLE IF EXISTS mission;
 DROP TABLE IF EXISTS agent;
 
 CREATE TABLE agent (
-   id_agent AUTO_INCREMENT,
+   id_agent INT AUTO_INCREMENT,
    nom_agent VARCHAR(50) NOT NULL,
    prenom_agent VARCHAR(50) NOT NULL,
    adresse_agent VARCHAR(50) NOT NULL,
@@ -14,31 +14,31 @@ CREATE TABLE agent (
 );
 
 CREATE TABLE mission (
-    id_mission AUTO-INCREMENT,
+    id_mission INT AUTO_INCREMENT,
     libelle_mission VARCHAR(50) NOT NULL,
     date_debut DATE NOT NULL,
     date_fin DATE NOT NULL,
     agent_id INT NOT NULL,
     PRIMARY KEY (id_mission),
     CONSTRAINT fk_agent_mission
-        FOREIGN KEY (agent_id) REFERENCES Agent(id_agent)
+        FOREIGN KEY (agent_id) REFERENCES agent(id_agent)
 );
 
 CREATE TABLE transport (
-    id_transport AUTO_INCREMENT,
+    id_transport INT AUTO_INCREMENT,
     nom_transport VARCHAR(50) NOT NULL,
     taux_co2_km DECIMAL(10,2) NOT NULL,
     PRIMARY KEY(id_transport)
 );
 
 CREATE TABLE lieu (
-    id_lieu AUTO_INCREMENT,
+    id_lieu INT AUTO_INCREMENT,
     nom_lieu VARCHAR(50) NOT NULL,
     PRIMARY KEY(id_lieu)
 );
 
 CREATE TABLE etape (
-    id_etape AUTO_INCREMENT,
+    id_etape INT AUTO_INCREMENT,
     num_ordre INT NOT NULL,
     distance_km INT NOT NULL,
     transport_id INT NOT NULL,
@@ -47,11 +47,11 @@ CREATE TABLE etape (
     mission_id INT NOT NULL,
     PRIMARY KEY(id_etape),
     CONSTRAINT fk_transport_etape
-        FOREIGN KEY(transport_id) REFERENCES Transport(id_transport),
+        FOREIGN KEY(transport_id) REFERENCES transport(id_transport),
     CONSTRAINT fk_lieu_etape
-        FOREIGN KEY(lieu_id) REFERENCES Lieu(id_lieu),
+        FOREIGN KEY(lieu_id) REFERENCES lieu(id_lieu),
     CONSTRAINT fk_lieu1_etape
-        FOREIGN KEY(lieu_1_id) REFERENCES Lieu(id_lieu),
+        FOREIGN KEY(lieu_1_id) REFERENCES lieu(id_lieu),
     CONSTRAINT fk_mission_etape
-        FOREIGN KEY(mission_id) REFERENCES Mission(id_mission)
+        FOREIGN KEY(mission_id) REFERENCES mission(id_mission)
 );
