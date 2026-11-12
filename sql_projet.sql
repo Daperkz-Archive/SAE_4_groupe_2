@@ -1,5 +1,6 @@
 DROP TABLE IF EXISTS etape;
 DROP TABLE IF EXISTS lieu;
+DROP TABLE IF EXISTS type_lieu;
 DROP TABLE IF EXISTS transport;
 DROP TABLE IF EXISTS mission;
 DROP TABLE IF EXISTS agent;
@@ -18,6 +19,7 @@ CREATE TABLE mission (
     libelle_mission VARCHAR(50) NOT NULL,
     date_debut DATE NOT NULL,
     date_fin DATE NOT NULL,
+    taux_emission DECIMAL(10,4) NOT NULL,
     agent_id INT NOT NULL,
     PRIMARY KEY (id_mission),
     CONSTRAINT fk_agent_mission
@@ -31,10 +33,20 @@ CREATE TABLE transport (
     PRIMARY KEY(id_transport)
 );
 
+CREATE TABLE type_lieu(
+   id_type_lieu INT,
+   libelle_type_lieu VARCHAR(50) NOT NULL,
+   PRIMARY KEY(id_type_lieu)
+);
+
 CREATE TABLE lieu (
     id_lieu INT AUTO_INCREMENT,
     nom_lieu VARCHAR(50) NOT NULL,
+    adresse VARCHAR(100) NOT NULL,
+    type_lieu_id INT NOT NULL,
     PRIMARY KEY(id_lieu)
+    CONSTRAINT fk_type_lieu_lieu
+        FOREIGN KEY(type_lieu_id) REFERENCES type_lieu(id_type_lieu)
 );
 
 CREATE TABLE etape (
@@ -42,7 +54,9 @@ CREATE TABLE etape (
     num_ordre INT NOT NULL,
     distance_km INT NOT NULL,
     transport_id INT NOT NULL,
+    date_debut DATETIME NOT NULL,
     lieu_id INT NOT NULL,
+    date_fin DATETIME NOT NULL,
     lieu_1_id INT NOT NULL,
     mission_id INT NOT NULL,
     PRIMARY KEY(id_etape),
