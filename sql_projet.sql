@@ -68,3 +68,31 @@ INSERT INTO agent(id_agent, nom_agent, prenom_agent, adresse_agent, telephone_ag
     (NULL, "Vernet", "Sandie", "7 Rue Portalis, 75008 Paris", "+33726856065"),
     (NULL, "Dreyfus", "Muriel", "10 Rue Claude Pouillet, 75017 Paris", "+33639566017"),
     (NULL, "Blaise", "Pascal", "2 Imp. Marie Blanche, 75018 Paris", "+33772669800");
+
+
+INSERT INTO transport (id_transport, nom_transport, taux_co2_km) VALUES
+    (NULL, 'Voiture essence', 192.00),
+    (NULL, 'Voiture diesel', 171.00),
+    (NULL, 'Train', 5.00),
+    (NULL, 'Avion', 255.00),
+    (NULL, 'Bus', 80.00),
+    (NULL, 'Metro', 3.00),
+    (NULL, 'Velo', 0.00),
+    (NULL, 'Marche', 0.00),
+    (NULL, 'Voiture electrique', 20.00),
+    (NULL, 'TGV', 2.00);
+
+
+INSERT INTO lieu (id_lieu, nom_lieu) VALUES
+    (NULL, 'Paris'),
+    (NULL, 'Lyon'),
+    (NULL, 'Marseille'),
+    (NULL, 'Lille'),
+    (NULL, 'Bordeaux'),
+    (NULL, 'Toulouse'),
+    (NULL, 'Nantes'),
+    (NULL, 'Strasbourg'),
+    (NULL, 'Nice'),
+    (NULL, 'Montpellier');
+
+
