@@ -4,14 +4,25 @@ DROP TABLE IF EXISTS type_lieu;
 DROP TABLE IF EXISTS transport;
 DROP TABLE IF EXISTS mission;
 DROP TABLE IF EXISTS agent;
+DROP TABLE IF EXISTS ville;
+
+
+CREATE TABLE ville(
+    id_ville INT,
+    libelle_ville VARCHAR(50) NOT NULL,
+    code_postale DECIMAL(5,0) NOT NULL,
+    PRIMARY KEY(id_ville)
+);
 
 CREATE TABLE agent (
-   id_agent INT AUTO_INCREMENT,
-   nom_agent VARCHAR(50) NOT NULL,
-   prenom_agent VARCHAR(50) NOT NULL,
-   adresse_agent VARCHAR(50) NOT NULL,
-   telephone_agent VARCHAR(50) NOT NULL,
-   PRIMARY KEY(id_agent)
+    id_agent INT AUTO_INCREMENT,
+    nom_agent VARCHAR(50) NOT NULL,
+    prenom_agent VARCHAR(50) NOT NULL,
+    adresse_agent VARCHAR(50) NOT NULL,
+    telephone_agent VARCHAR(50) NOT NULL,
+    PRIMARY KEY(id_agent),
+    CONSTRAINT fk_ville_agent
+        FOREIGN KEY(ville_id) REFERENCES ville(id_ville)
 );
 
 CREATE TABLE mission (
@@ -72,16 +83,16 @@ CREATE TABLE etape (
 
 
 INSERT INTO agent(id_agent, nom_agent, prenom_agent, adresse_agent, telephone_agent) VALUES
-    (NULL, "Marx", "Pablo", "6 Rue Etienne Jodelle, 75018 Paris", "+33671010656"),
-    (NULL, "Bonnot", "Louis", "15 Rue Lemercier, 75017 Paris", "+33765456913"),
-    (NULL, "Avril", "Irène", "105 Rue Nollet, 75017 Paris", "+33710777099") ,
-    (NULL, "Poulain", "Angela", "12 Rue Paul Bodin, 75017 Paris", "+33611376109"),
-    (NULL, "Dushesne", "François-René", "7 Cité des Trois Bornes, 75011 Paris", "+33647516042"),
-    (NULL, "Audibert", "Marianne", "16 Rue Lord Byron, 75008 Paris", "+33787476891"),
-    (NULL, "Chauvet", "Justin", "15 Av. Beaucour, 75008 Paris", "+33738268335"),
-    (NULL, "Vernet", "Sandie", "7 Rue Portalis, 75008 Paris", "+33726856065"),
-    (NULL, "Dreyfus", "Muriel", "10 Rue Claude Pouillet, 75017 Paris", "+33639566017"),
-    (NULL, "Blaise", "Pascal", "2 Imp. Marie Blanche, 75018 Paris", "+33772669800");
+    (NULL, 'Marx', 'Pablo', '6 Rue Etienne Jodelle, 75018 Paris', '+33671010656'),
+    (NULL, 'Bonnot', 'Louis', '15 Rue Lemercier, 75017 Paris', '+33765456913'),
+    (NULL, 'Avril', 'Irène', '105 Rue Nollet, 75017 Paris', '+33710777099') ,
+    (NULL, 'Poulain', 'Angela', '12 Rue Paul Bodin, 75017 Paris', '+33611376109'),
+    (NULL, 'Dushesne', 'François-René', '7 Cité des Trois Bornes, 75011 Paris', '+33647516042'),
+    (NULL, 'Audibert', 'Marianne', '16 Rue Lord Byron, 75008 Paris', '+33787476891'),
+    (NULL, 'Chauvet', 'Justin', '15 Av. Beaucour, 75008 Paris', '+33738268335'),
+    (NULL, 'Vernet', 'Sandie', '7 Rue Portalis, 75008 Paris', '+33726856065'),
+    (NULL, 'Dreyfus', 'Muriel', '10 Rue Claude Pouillet, 75017 Paris', '+33639566017'),
+    (NULL, 'Blaise', 'Pascal', '2 Imp. Marie Blanche, 75018 Paris', '+33772669800');
 
 
 INSERT INTO transport (id_transport, nom_transport, taux_co2_km) VALUES
