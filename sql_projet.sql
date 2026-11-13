@@ -20,6 +20,7 @@ CREATE TABLE agent (
     prenom_agent VARCHAR(50) NOT NULL,
     adresse_agent VARCHAR(50) NOT NULL,
     telephone_agent VARCHAR(50) NOT NULL,
+    ville_id INT NOT NULL,
     PRIMARY KEY(id_agent),
     CONSTRAINT fk_ville_agent
         FOREIGN KEY(ville_id) REFERENCES ville(id_ville)
