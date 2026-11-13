@@ -178,13 +178,11 @@ INSERT INTO etape (id_etape, num_ordre, distance_km, transport_id, date_debut, l
 
 
 -- R1 : bilan carbone total en KG de CO2 pour toutes les missions
-
 SELECT SUM(etape.distance_km * transport.taux_co2_km) / 1000 AS co2_total_kg
 FROM etape
 JOIN transport ON etape.transport_id = transport.id_transport;
 
 -- R2 : émissions de CO2 par type de transport du + polluant au - polluant
-
 SELECT transport.nom_transport, SUM(etape.distance_km * transport.taux_co2_km) / 1000 AS co2_kg
 FROM etape
 JOIN transport ON etape.transport_id = transport.id_transport
@@ -192,7 +190,6 @@ GROUP BY transport.id_transport, transport.nom_transport
 ORDER BY co2_kg DESC;
 
 -- R3 : émissions de CO2 par agent du + polluant au - polluant
-
 SELECT agent.nom_agent, agent.prenom_agent, SUM(etape.distance_km * transport.taux_co2_km) / 1000 AS co2_kg
 FROM agent
 JOIN mission ON mission.agent_id = agent.id_agent
@@ -202,7 +199,6 @@ GROUP BY agent.id_agent, agent.nom_agent, agent.prenom_agent
 ORDER BY co2_kg DESC;
 
 -- R4 : Comparaison CO2 avion et TGV
-
 SELECT SUM(etape.distance_km * transport.taux_co2_km) / 1000 AS co2_avion_kg,
        SUM(etape.distance_km * 2) / 1000 AS co2_si_tgv_kg
 FROM etape
