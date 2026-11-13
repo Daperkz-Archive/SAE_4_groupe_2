@@ -83,17 +83,23 @@ CREATE TABLE etape (
 );
 
 
-INSERT INTO agent(id_agent, nom_agent, prenom_agent, adresse_agent, telephone_agent) VALUES
-    (NULL, 'Marx', 'Pablo', '6 Rue Etienne Jodelle, 75018 Paris', '+33671010656'),
-    (NULL, 'Bonnot', 'Louis', '15 Rue Lemercier, 75017 Paris', '+33765456913'),
-    (NULL, 'Avril', 'Irène', '105 Rue Nollet, 75017 Paris', '+33710777099') ,
-    (NULL, 'Poulain', 'Angela', '12 Rue Paul Bodin, 75017 Paris', '+33611376109'),
-    (NULL, 'Dushesne', 'François-René', '7 Cité des Trois Bornes, 75011 Paris', '+33647516042'),
-    (NULL, 'Audibert', 'Marianne', '16 Rue Lord Byron, 75008 Paris', '+33787476891'),
-    (NULL, 'Chauvet', 'Justin', '15 Av. Beaucour, 75008 Paris', '+33738268335'),
-    (NULL, 'Vernet', 'Sandie', '7 Rue Portalis, 75008 Paris', '+33726856065'),
-    (NULL, 'Dreyfus', 'Muriel', '10 Rue Claude Pouillet, 75017 Paris', '+33639566017'),
-    (NULL, 'Blaise', 'Pascal', '2 Imp. Marie Blanche, 75018 Paris', '+33772669800');
+INSERT INTO ville(id_ville, libelle_ville, code_postale) VALUES
+    (1, 'Paris', 75000),
+    (2, 'Bordeaux', 33000),
+    (3, 'Lyon', 69001);
+
+
+INSERT INTO agent(id_agent, nom_agent, prenom_agent, adresse_agent, telephone_agent, ville_id) VALUES
+    (NULL, 'Marx', 'Pablo', '6 Rue Etienne Jodelle', '+33671010656', 1),
+    (NULL, 'Bonnot', 'Louis', '15 Rue Lemercier', '+33765456913', 1),
+    (NULL, 'Avril', 'Irène', '105 Rue Nollet', '+33710777099', 1),
+    (NULL, 'Poulain', 'Angela', '12 Rue Paul Bodin', '+33611376109', 1),
+    (NULL, 'Dushesne', 'François-René', '7 Cité des Trois Bornes', '+33647516042', 1),
+    (NULL, 'Audibert', 'Marianne', '16 Rue Lord Byron', '+33787476891', 1),
+    (NULL, 'Chauvet', 'Justin', '15 Av. Beaucour', '+33738268335', 1),
+    (NULL, 'Vernet', 'Sandie', '7 Rue Portalis', '+33726856065', 1),
+    (NULL, 'Dreyfus', 'Muriel', '10 Rue Claude Pouillet', '+33639566017', 1),
+    (NULL, 'Blaise', 'Pascal', '2 Imp. Marie Blanche', '+33772669800', 1);
 
 
 INSERT INTO transport (id_transport, nom_transport, taux_co2_km) VALUES
@@ -109,53 +115,66 @@ INSERT INTO transport (id_transport, nom_transport, taux_co2_km) VALUES
     (NULL, 'TGV', 2.00);
 
 
-INSERT INTO lieu (id_lieu, nom_lieu) VALUES
-    (NULL, 'Paris'),
-    (NULL, 'Lyon'),
-    (NULL, 'Marseille'),
-    (NULL, 'Lille'),
-    (NULL, 'Bordeaux'),
-    (NULL, 'Toulouse'),
-    (NULL, 'Nantes'),
-    (NULL, 'Strasbourg'),
-    (NULL, 'Nice'),
-    (NULL, 'Montpellier');
+INSERT INTO type_lieu(id_type_lieu, libelle_type_lieu) VALUES
+    (1, 'Ville'),
+    (2, 'Entreprise'),
+    (3, 'Universite'),
+    (4, 'Centre de recherche'),
+    (5, 'Centre de conference'),
+    (6, 'Parc des expositions'),
+    (7, 'Lieu evenementiel');
 
 
-INSERT INTO mission (id_mission, libelle_mission, date_debut, date_fin, agent_id) VALUES
-    (NULL, 'Conference informatique', '2026-01-15', '2026-01-17', 1),
-    (NULL, 'Reunion laboratoire', '2026-02-03', '2026-02-04', 2),
-    (NULL, 'Formation scientifique', '2026-02-12', '2026-02-14', 3),
-    (NULL, 'Colloque environnement', '2026-03-05', '2026-03-07', 4),
-    (NULL, 'Seminaire informatique', '2026-03-18', '2026-03-20', 5),
-    (NULL, 'Visite partenaire', '2026-04-08', '2026-04-09', 6),
-    (NULL, 'Conference recherche', '2026-04-21', '2026-04-23', 7),
-    (NULL, 'Formation professionnelle', '2026-05-11', '2026-05-13', 8),
-    (NULL, 'Reunion scientifique', '2026-05-25', '2026-05-26', 9),
-    (NULL, 'Projet collaboratif', '2026-06-02', '2026-06-05', 10);
+
+INSERT INTO lieu (id_lieu, nom_lieu, adresse, type_lieu_id) VALUES
+    (NULL, 'Palais des Congres de Paris', '2 Place de la Porte Maillot, 75017 Paris', 5),
+    (NULL, 'Palais Brongniart', '16 Place de la Bourse, 75002 Paris', 5),
+    (NULL, 'Sorbonne Universite', '21 Rue de l Ecole de Medecine, 75006 Paris', 3),
+    (NULL, 'Maison de la Chimie', '28 Rue Saint-Dominique, 75007 Paris', 5),
+    (NULL, 'Palais des Congres de Bordeaux', 'Avenue Jean Gabriel Domergue, 33300 Bordeaux', 5),
+    (NULL, 'Universite de Bordeaux', '351 Cours de la Liberation, 33400 Talence', 3),
+    (NULL, 'Hangar 14', '14 Quai des Chartrons, 33000 Bordeaux', 7),
+    (NULL, 'Centre de Congres de Lyon', '50 Quai Charles de Gaulle, 69006 Lyon', 5),
+    (NULL, 'Universite Claude Bernard Lyon 1', '43 Boulevard du 11 Novembre 1918, 69100 Villeurbanne', 3),
+    (NULL, 'Ecole Normale Superieure de Lyon', '15 Parvis Rene Descartes, 69007 Lyon', 3);
 
 
-INSERT INTO etape (id_etape, num_ordre, distance_km, transport_id, lieu_id, lieu_1_id, mission_id) VALUES
-    (NULL, 1, 465, 3, 1, 2, 1),
-    (NULL, 2, 465, 3, 2, 1, 1),
-    (NULL, 1, 225, 1, 1, 4, 2),
-    (NULL, 2, 225, 1, 4, 1, 2),
-    (NULL, 1, 600, 10, 1, 5, 3),
-    (NULL, 2, 600, 10, 5, 1, 3),
-    (NULL, 1, 680, 4, 1, 6, 4),
-    (NULL, 2, 680, 4, 6, 1, 4),
-    (NULL, 1, 385, 3, 1, 7, 5),
-    (NULL, 2, 385, 3, 7, 1, 5),
-    (NULL, 1, 465, 2, 1, 2, 6),
-    (NULL, 2, 465, 2, 2, 1, 6),
-    (NULL, 1, 490, 5, 1, 8, 7),
-    (NULL, 2, 490, 5, 8, 1, 7),
-    (NULL, 1, 930, 4, 1, 9, 8),
-    (NULL, 2, 930, 4, 9, 1, 8),
-    (NULL, 1, 750, 10, 1, 10, 9),
-    (NULL, 2, 750, 10, 10, 1, 9),
-    (NULL, 1, 775, 3, 1, 3, 10),
-    (NULL, 2, 775, 3, 3, 1, 10);
+INSERT INTO mission (id_mission, libelle_mission, date_debut, date_fin, taux_emission, agent_id) VALUES
+    (NULL, 'Conference informatique', '2026-01-15', '2026-01-17', 4.6500, 1),
+    (NULL, 'Reunion laboratoire', '2026-02-03', '2026-02-04', 86.4000, 2),
+    (NULL, 'Formation scientifique', '2026-02-12', '2026-02-14', 2.4000, 3),
+    (NULL, 'Colloque environnement', '2026-03-05', '2026-03-07', 346.8000, 4),
+    (NULL, 'Seminaire informatique', '2026-03-18', '2026-03-20', 3.8500, 5),
+    (NULL, 'Visite partenaire', '2026-04-08', '2026-04-09', 159.0300, 6),
+    (NULL, 'Conference recherche', '2026-04-21', '2026-04-23', 78.4000, 7),
+    (NULL, 'Formation professionnelle', '2026-05-11', '2026-05-13', 474.3000, 8),
+    (NULL, 'Reunion scientifique', '2026-05-25', '2026-05-26', 3.0000, 9),
+    (NULL, 'Projet collaboratif', '2026-06-02', '2026-06-05', 7.7500, 10);
+
+
+
+INSERT INTO etape (id_etape, num_ordre, distance_km, transport_id, date_debut, lieu_id, date_fin, lieu_1_id, mission_id) VALUES
+    (NULL, 1, 465, 3, '2026-01-15 08:00:00', 1, '2026-01-15 12:00:00', 2, 1),
+    (NULL, 2, 465, 3, '2026-01-17 14:00:00', 2, '2026-01-17 18:00:00', 1, 1),
+    (NULL, 1, 225, 1, '2026-02-03 08:00:00', 1, '2026-02-03 11:00:00', 4, 2),
+    (NULL, 2, 225, 1, '2026-02-04 14:00:00', 4, '2026-02-04 17:00:00', 1, 2),
+    (NULL, 1, 600, 10, '2026-02-12 07:00:00', 1, '2026-02-12 10:00:00', 5, 3),
+    (NULL, 2, 600, 10, '2026-02-14 15:00:00', 5, '2026-02-14 18:00:00', 1, 3),
+    (NULL, 1, 680, 4, '2026-03-05 07:00:00', 1, '2026-03-05 09:00:00', 6, 4),
+    (NULL, 2, 680, 4, '2026-03-07 17:00:00', 6, '2026-03-07 19:00:00', 1, 4),
+    (NULL, 1, 385, 3, '2026-03-18 08:00:00', 1, '2026-03-18 11:00:00', 7, 5),
+    (NULL, 2, 385, 3, '2026-03-20 14:00:00', 7, '2026-03-20 17:00:00', 1, 5),
+    (NULL, 1, 465, 2, '2026-04-08 08:00:00', 1, '2026-04-08 12:00:00', 2, 6),
+    (NULL, 2, 465, 2, '2026-04-09 14:00:00', 2, '2026-04-09 18:00:00', 1, 6),
+    (NULL, 1, 490, 5, '2026-04-21 08:00:00', 1, '2026-04-21 11:00:00', 8, 7),
+    (NULL, 2, 490, 5, '2026-04-23 14:00:00', 8, '2026-04-23 17:00:00', 1, 7),
+    (NULL, 1, 930, 4, '2026-05-11 07:00:00', 1, '2026-05-11 09:00:00', 9, 8),
+    (NULL, 2, 930, 4, '2026-05-13 17:00:00', 9, '2026-05-13 19:00:00', 1, 8),
+    (NULL, 1, 750, 10, '2026-05-25 07:00:00', 1, '2026-05-25 10:00:00', 10, 9),
+    (NULL, 2, 750, 10, '2026-05-26 14:00:00', 10, '2026-05-26 17:00:00', 1, 9),
+    (NULL, 1, 775, 3, '2026-06-02 08:00:00', 1, '2026-06-02 12:00:00', 3, 10),
+    (NULL, 2, 775, 3, '2026-06-05 14:00:00', 3, '2026-06-05 18:00:00', 1, 10);
+
 
 
 -- R1 : bilan carbone total en KG de CO2 pour toutes les missions
@@ -182,7 +201,7 @@ JOIN transport ON etape.transport_id = transport.id_transport
 GROUP BY agent.id_agent, agent.nom_agent, agent.prenom_agent
 ORDER BY co2_kg DESC;
 
--- R4 : Comparaison CO2 avion et TGV 
+-- R4 : Comparaison CO2 avion et TGV
 
 SELECT SUM(etape.distance_km * transport.taux_co2_km) / 1000 AS co2_avion_kg,
        SUM(etape.distance_km * 2) / 1000 AS co2_si_tgv_kg
