@@ -1,4 +1,4 @@
-from flask import Flask, request, render_template, redirect, flash, session, g
+from flask import Flask, g, render_template, flash, redirect, request
 import pymysql.cursors
 
 
@@ -6,9 +6,10 @@ app = Flask(__name__)
 app.secret_key = 'une cle(token) : grain de sel(any random string)'
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 
+
 def get_db():
     if 'db' not in g:
-        g.db =  pymysql.connect(
+        g.db = pymysql.connect(
             host="localhost",
             user="aconchin",
             password="secret",
@@ -18,34 +19,38 @@ def get_db():
         )
     return g.db
 
+
 @app.teardown_appcontext
 def teardown_db(exception):
     db = g.pop('db', None)
     if db is not None:
         db.close()
 
+
 def activate_db_options(db):
     cursor = db.cursor()
     cursor.execute("SHOW VARIABLES LIKE 'sql_mode'")
     result = cursor.fetchone()
     if result:
-        modes = result['Value'].split(',')
+        modes = result["Value"].split(',')
         if 'ONLY_FULL_GROUP_BY' not in modes:
-            #print('MySQL : il manque le mode ONLY_FULL_GROUP_BY')
-            cursor.execute("SET sql_mode=(SELECT CONCAT(@@sql_mode, ',ONLY_FULL_GROUP_BY'))")
+            cursor.execute(
+                "SET sql_mode=(SELECT CONCAT(@@sql_mode,"
+                "',ONLY_FULL_GROUP_BY'))"
+            )
             db.commit()
         else:
             print("MySQL : mode ONLY_FULL_GROUP_BY ok")
     cursor.execute("SHOW VARIABLES LIKE 'lower_case_table_names'")
     result = cursor.fetchone()
     if result:
-        if result['Value'] != 0:
-            #print('MySQL : valeur de la variable globale lower_case_table_names différente de 0')
+        if result["Value"] != 0:
             cursor.execute("SET GLOBAL lower_case_table_names = 0")
             db.commit()
         else:
             print('MySQL : variable globale lower_case_table_names=0 ok')
     cursor.close()
+
 
 @app.route('/', methods=["GET"])
 def menu():
