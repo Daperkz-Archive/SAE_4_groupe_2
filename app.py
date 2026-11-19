@@ -1,4 +1,4 @@
-from flask import Flask, g, render_template #, flash, redirect, request
+from flask import Flask, g, render_template  # , flash, redirect, request
 import pymysql.cursors
 
 
