@@ -70,7 +70,7 @@ def mission_show():
 @app.route('/etape/show', methods=["GET"])
 def etape_show():
     mycursor = get_db().cursor()
-    sql='''
+    sql = '''
         SELECT etape.id_etape           AS id,
             etape.num_ordre             AS num_ordre,
             etape.distance_km           AS distance_km,
@@ -81,10 +81,14 @@ def etape_show():
             lieu_arrivee.nom_lieu       AS nom_lieu_arrivee,
             mission.libelle_mission     AS libelle_mission
         FROM etape
-        INNER JOIN transport ON transport.id_transport = etape.transport_id
-        INNER JOIN lieu AS lieu_depart ON lieu_depart.id_lieu = etape.lieu_id
-        INNER JOIN lieu AS lieu_arrivee ON lieu_arrivee.id_lieu = etape.lieu_1_id
-        INNER JOIN mission ON mission.id_mission = etape.mission_id
+        INNER JOIN transport ON
+            transport.id_transport = etape.transport_id
+        INNER JOIN lieu AS lieu_depart ON
+            lieu_depart.id_lieu = etape.lieu_id
+        INNER JOIN lieu AS lieu_arrivee ON
+            lieu_arrivee.id_lieu = etape.lieu_1_id
+        INNER JOIN mission ON
+            mission.id_mission = etape.mission_id
         ORDER BY etape.mission_id, etape.num_ordre, etape.id_etape;
     '''
     mycursor.execute(sql)
