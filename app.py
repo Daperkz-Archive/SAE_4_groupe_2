@@ -59,22 +59,42 @@ def menu():
 
 @app.route('/agent/show', methods=["GET"])
 def agent_show():
-    return render_template('agent/agent_show.html')
+    return render_template('agent/show_agent.html')
 
 
 @app.route('/mission/show', methods=["GET"])
 def mission_show():
-    return render_template('mission/mission_show.html')
+    return render_template('mission/show_mission.html')
 
 
 @app.route('/etape/show', methods=["GET"])
 def etape_show():
-    return render_template('etape/etape_show.html')
+    mycursor = get_db().cursor()
+    sql='''
+        SELECT etape.id_etape           AS id,
+            etape.num_ordre             AS num_ordre,
+            etape.distance_km           AS distance_km,
+            etape.date_debut            AS date_debut,
+            etape.date_fin              AS date_fin,
+            transport.nom_transport     AS nom_transport,
+            lieu_depart.nom_lieu        AS nom_lieu_depart,
+            lieu_arrivee.nom_lieu       AS nom_lieu_arrivee,
+            mission.libelle_mission     AS libelle_mission
+        FROM etape
+        INNER JOIN transport ON transport.id_transport = etape.transport_id
+        INNER JOIN lieu AS lieu_depart ON lieu_depart.id_lieu = etape.lieu_id
+        INNER JOIN lieu AS lieu_arrivee ON lieu_arrivee.id_lieu = etape.lieu_1_id
+        INNER JOIN mission ON mission.id_mission = etape.mission_id
+        ORDER BY etape.mission_id, etape.num_ordre, etape.id_etape;
+    '''
+    mycursor.execute(sql)
+    liste_etapes = mycursor.fetchall()
+    return render_template('etape/show_etape.html', etapes=liste_etapes)
 
 
 @app.route('/lieu/show', methods=["GET"])
 def lieu_show():
-    return render_template('lieu/lieu_show.html')
+    return render_template('lieu/show_lieu.html')
 
 
 if __name__ == '__main__':
