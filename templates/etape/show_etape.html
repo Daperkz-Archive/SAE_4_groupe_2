@@ -32,10 +32,10 @@
                     <td>{{ etape.distance_km }}</td>
                     <td>{{ etape.date_debut }}</td>
                     <td>{{ etape.date_fin }}</td>
-                    <td>{{etape.transport_id}} - {{ etape.nom_transport }}</td>
-                    <td>{{etape.lieu_depart_id}} - {{ etape.nom_lieu_depart }}</td>
-                    <td>{{etape.lieu_arriver_id}} - {{ etape.nom_lieu_arrivee }}</td>
-                    <td>{{etape.mission_id}} - {{ etape.libelle_mission }}</td>
+                    <td>{{ etape.transport_id }} - {{ etape.nom_transport }}</td>
+                    <td>{{ etape.lieu_depart_id }} - {{ etape.nom_lieu_depart }}</td>
+                    <td>{{ etape.lieu_arriver_id }} - {{ etape.nom_lieu_arrivee }}</td>
+                    <td>{{ etape.mission_id }} - {{ etape.libelle_mission }}</td>
                     <td>
                         <a href="/etape/edit?id={{ etape.id }}"   class="btn btn-warning">editer</a>&nbsp;
                         <a href="/etape/delete?id={{ etape.id }}"   class="btn btn-danger">supprimer</a>
