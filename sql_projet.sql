@@ -20,6 +20,7 @@ CREATE TABLE agent (
     prenom_agent VARCHAR(50) NOT NULL,
     adresse_agent VARCHAR(50) NOT NULL,
     telephone_agent VARCHAR(50) NOT NULL,
+    salaire DECIMAL(12,2) NOT NULL,
     ville_id INT NOT NULL,
     PRIMARY KEY(id_agent),
     CONSTRAINT fk_ville_agent
@@ -55,6 +56,7 @@ CREATE TABLE lieu (
     id_lieu INT AUTO_INCREMENT,
     nom_lieu VARCHAR(50) NOT NULL,
     adresse VARCHAR(100) NOT NULL,
+    surface_m2 DECIMAL(10,2) NOT NULL,
     type_lieu_id INT NOT NULL,
     PRIMARY KEY(id_lieu),
     CONSTRAINT fk_type_lieu_lieu
@@ -89,17 +91,17 @@ INSERT INTO ville(id_ville, libelle_ville, code_postale) VALUES
     (3, 'Lyon', 69001);
 
 
-INSERT INTO agent(id_agent, nom_agent, prenom_agent, adresse_agent, telephone_agent, ville_id) VALUES
-    (NULL, 'Marx', 'Pablo', '6 Rue Etienne Jodelle', '+33671010656', 1),
-    (NULL, 'Bonnot', 'Louis', '15 Rue Lemercier', '+33765456913', 1),
-    (NULL, 'Avril', 'Irène', '105 Rue Nollet', '+33710777099', 1),
-    (NULL, 'Poulain', 'Angela', '12 Rue Paul Bodin', '+33611376109', 1),
-    (NULL, 'Dushesne', 'François-René', '7 Cité des Trois Bornes', '+33647516042', 1),
-    (NULL, 'Audibert', 'Marianne', '16 Rue Lord Byron', '+33787476891', 1),
-    (NULL, 'Chauvet', 'Justin', '15 Av. Beaucour', '+33738268335', 1),
-    (NULL, 'Vernet', 'Sandie', '7 Rue Portalis', '+33726856065', 1),
-    (NULL, 'Dreyfus', 'Muriel', '10 Rue Claude Pouillet', '+33639566017', 1),
-    (NULL, 'Blaise', 'Pascal', '2 Imp. Marie Blanche', '+33772669800', 1);
+INSERT INTO agent(id_agent, nom_agent, prenom_agent, adresse_agent, telephone_agent, salaire, ville_id) VALUES
+    (NULL, 'Marx', 'Pablo', '6 Rue Etienne Jodelle', '+33671010656', 2850.00, 1),
+    (NULL, 'Bonnot', 'Louis', '15 Rue Lemercier', '+33765456913', 3120.00, 1),
+    (NULL, 'Avril', 'Irène', '105 Rue Nollet', '+33710777099', 2680.00, 1),
+    (NULL, 'Poulain', 'Angela', '12 Rue Paul Bodin', '+33611376109', 2940.00, 1),
+    (NULL, 'Dushesne', 'François-René', '7 Cité des Trois Bornes', '+33647516042', 3275.00, 1),
+    (NULL, 'Audibert', 'Marianne', '16 Rue Lord Byron', '+33787476891', 2760.00, 1),
+    (NULL, 'Chauvet', 'Justin', '15 Av. Beaucour', '+33738268335', 3050.00, 1),
+    (NULL, 'Vernet', 'Sandie', '7 Rue Portalis', '+33726856065', 2890.00, 1),
+    (NULL, 'Dreyfus', 'Muriel', '10 Rue Claude Pouillet', '+33639566017', 3180.00, 1),
+    (NULL, 'Blaise', 'Pascal', '2 Imp. Marie Blanche', '+33772669800', 2725.00, 1);
 
 
 INSERT INTO transport (id_transport, nom_transport, taux_co2_km) VALUES
@@ -126,17 +128,17 @@ INSERT INTO type_lieu(id_type_lieu, libelle_type_lieu) VALUES
 
 
 
-INSERT INTO lieu (id_lieu, nom_lieu, adresse, type_lieu_id) VALUES
-    (NULL, 'Palais des Congres de Paris', '2 Place de la Porte Maillot, 75017 Paris', 5),
-    (NULL, 'Palais Brongniart', '16 Place de la Bourse, 75002 Paris', 5),
-    (NULL, 'Sorbonne Universite', '21 Rue de l Ecole de Medecine, 75006 Paris', 3),
-    (NULL, 'Maison de la Chimie', '28 Rue Saint-Dominique, 75007 Paris', 5),
-    (NULL, 'Palais des Congres de Bordeaux', 'Avenue Jean Gabriel Domergue, 33300 Bordeaux', 5),
-    (NULL, 'Universite de Bordeaux', '351 Cours de la Liberation, 33400 Talence', 3),
-    (NULL, 'Hangar 14', '14 Quai des Chartrons, 33000 Bordeaux', 7),
-    (NULL, 'Centre de Congres de Lyon', '50 Quai Charles de Gaulle, 69006 Lyon', 5),
-    (NULL, 'Universite Claude Bernard Lyon 1', '43 Boulevard du 11 Novembre 1918, 69100 Villeurbanne', 3),
-    (NULL, 'Ecole Normale Superieure de Lyon', '15 Parvis Rene Descartes, 69007 Lyon', 3);
+INSERT INTO lieu (id_lieu, nom_lieu, adresse, surface_m2, type_lieu_id) VALUES
+    (NULL, 'Palais des Congres de Paris', '2 Place de la Porte Maillot, 75017 Paris', 72000.00, 5),
+    (NULL, 'Palais Brongniart', '16 Place de la Bourse, 75002 Paris', 4500.00, 5),
+    (NULL, 'Sorbonne Universite', '21 Rue de l Ecole de Medecine, 75006 Paris', 18500.00, 3),
+    (NULL, 'Maison de la Chimie', '28 Rue Saint-Dominique, 75007 Paris', 5200.00, 5),
+    (NULL, 'Palais des Congres de Bordeaux', 'Avenue Jean Gabriel Domergue, 33300 Bordeaux', 16000.00, 5),
+    (NULL, 'Universite de Bordeaux', '351 Cours de la Liberation, 33400 Talence', 92000.00, 3),
+    (NULL, 'Hangar 14', '14 Quai des Chartrons, 33000 Bordeaux', 2200.00, 7),
+    (NULL, 'Centre de Congres de Lyon', '50 Quai Charles de Gaulle, 69006 Lyon', 24000.00, 5),
+    (NULL, 'Universite Claude Bernard Lyon 1', '43 Boulevard du 11 Novembre 1918, 69100 Villeurbanne', 148000.00, 3),
+    (NULL, 'Ecole Normale Superieure de Lyon', '15 Parvis Rene Descartes, 69007 Lyon', 35000.00, 3);
 
 
 INSERT INTO mission (id_mission, libelle_mission, date_debut, date_fin, taux_emission, agent_id) VALUES
