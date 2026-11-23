@@ -1,17 +1,20 @@
 #!/bin/bash
 clear
 
-echo -e "=====\n1ère étape: Ouverture du looping\n====="
-echo ""
+echo -e "=====\n1ère étape: Ouverture du looping\n=====\n"
 
 echo "-> wine /opt/looping-mcd/Looping.exe mcd.loo"
+#wine ~/iut/belfort/env/looping/Looping.exe mcd.loo
 wine /opt/looping-mcd/Looping.exe mcd.loo
+
+if [ "$?" -ne 0 ]; then
+    exit 1
+fi
 echo ""
 
 # ============
 
-echo -e "=====\n2ème étape: Connection à mysql et création des tables\n====="
-echo ""
+echo -e "=====\n2ème étape: Connection à mysql et création des tables\n=====\n"
 
 read -p "Entrez un login: " login
 
@@ -19,10 +22,13 @@ read -p "Entrez un mot de passe: " -s mdp
 echo ""
 
 read -p "Entrez un host: " host
-echo ""
 
 echo "-> mysql --user=${login}  --password=${mdp} --host=${host} --database=BDD_${login} < sql_projet.sql"
 mysql --user=${login}  --password=${mdp} --host=${host} --database=BDD_${login} < sql_projet.sql
+
+if [ "$?" -ne 0 ]; then
+    exit 1
+fi
 echo ""
 
 # ============
