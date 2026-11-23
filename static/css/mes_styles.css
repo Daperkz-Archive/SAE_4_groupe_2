@@ -1,0 +1,21 @@
+.navbar-brand>img {
+    max-width: 100px;
+    max-height: 100px;
+}
+
+.donnee-liste img {
+    max-width: 50px;
+    max-height: 50px;
+}
+
+.donnee-liste .col-foreign-key {
+    color: red;
+}
+
+.form-field>select {
+    background-color: yellow;
+}
+
+.mb-3 > input:required:invalid {
+    background-color: gainsboro;
+}

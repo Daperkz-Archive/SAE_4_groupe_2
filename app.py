@@ -1,4 +1,4 @@
-from flask import Flask, g, render_template  # , flash, redirect, request
+from flask import Flask, g, render_template, flash, redirect, request
 import pymysql.cursors
 
 
@@ -56,18 +56,37 @@ def activate_db_options(db):
 def menu():
     return render_template('layout.html')
 
+# ==============================================================================
+#  agent - BELEBBAYDA Yassine
+# ==============================================================================
+
 
 @app.route('/agent/show', methods=["GET"])
 def agent_show():
     return render_template('agent/show_agent.html')
 
 
+# ==============================================================================
+#  mission - BEN AHMED Louay
+# ==============================================================================
+
+
 @app.route('/mission/show', methods=["GET"])
 def mission_show():
     return render_template('mission/show_mission.html')
 
+# ==============================================================================
+#  etape - CONCHIN August
+# ==============================================================================
 
-@app.route('/etape/show', methods=["GET"])
+
+ETAPE_SHOW_ROUTE = '/etape/show'
+ETAPE_SHOW_PAGE = 'etape/show_etape.html'
+ETAPE_ADD_ROUTE = '/etape/add'
+ETAPE_ADD_PAGE = 'etape/add_etape.html'
+
+
+@app.route(ETAPE_SHOW_ROUTE, methods=["GET"])
 def etape_show():
     mycursor = get_db().cursor()
     sql = '''
@@ -97,7 +116,122 @@ def etape_show():
     '''
     mycursor.execute(sql)
     liste_etapes = mycursor.fetchall()
-    return render_template('etape/show_etape.html', etapes=liste_etapes)
+    return render_template(ETAPE_SHOW_PAGE, etapes=liste_etapes)
+
+
+@app.route(ETAPE_ADD_ROUTE, methods=["GET"])
+def etape_add():
+    mycursor = get_db().cursor()
+    sql = '''
+        SELECT
+            id_transport AS id,
+            nom_transport AS nom
+        FROM transport;
+    '''
+    mycursor.execute(sql)
+    transports = mycursor.fetchall()
+
+    sql = '''
+            SELECT
+                id_lieu AS id,
+                nom_lieu AS nom
+            FROM lieu;
+        '''
+    mycursor.execute(sql)
+    lieux = mycursor.fetchall()
+
+    sql = '''
+            SELECT
+                id_mission AS id,
+                libelle_mission AS libelle
+            FROM mission;
+        '''
+    mycursor.execute(sql)
+    missions = mycursor.fetchall()
+
+    return render_template(
+        ETAPE_ADD_PAGE,
+        transports=transports,
+        lieux=lieux,
+        missions=missions
+    )
+
+
+@app.route(ETAPE_ADD_ROUTE, methods=['POST'])
+def valid_add_etape():
+    """
+    validation (soumission) du formulaire pour ajouter une etape
+    """
+    num_ordre: str | None = request.form.get('num_ordre') or None
+    distance_km: str | None = request.form.get('distance_km') or None
+    transport_id: str | None = request.form.get('transport_id')
+    date_debut: str | None = request.form.get('date_debut') or None
+    lieu_depart_id: str | None = request.form.get('lieu_depart_id')
+    date_fin: str | None = request.form.get('date_fin') or None
+    lieu_arriver_id: str | None = request.form.get('lieu_arriver_id')
+    mission_id: str | None = request.form.get('mission_id')
+
+    if (num_ordre is not None and num_ordre.isnumeric()
+            and int(num_ordre) < 1):
+        message = "veuillez entrez une valeur supérieur à 1 pour num_ordre."
+        print(message)
+        flash(message, "alert-warning")
+        return redirect(ETAPE_ADD_ROUTE)
+
+    if (distance_km is not None and distance_km.isnumeric() and
+            int(distance_km) < 1):
+        message = "veuillez entrez une valeur supérieur à 1 pour num_ordre."
+        print(message)
+        flash(message, "alert-warning")
+        return redirect(ETAPE_ADD_ROUTE)
+
+    mycursor = get_db().cursor()
+    sql = '''
+        SELECT *
+        FROM etape
+        WHERE num_ordre = %s AND mission_id = %s
+        LIMIT 1;
+    '''
+    args = (num_ordre, mission_id)
+    mycursor.execute(sql, args)
+    etape_existante = mycursor.fetchone()
+
+    if etape_existante:
+        message = (
+            f"Le numéro d'ordre {num_ordre} "
+            "existe déjà dans cette mission."
+        )
+        print(message)
+        flash(
+            message,
+            'alert-danger'
+        )
+        return redirect('/etape/add')
+
+    sql = '''
+        INSERT INTO etape(id_etape, num_ordre, distance_km, transport_id, date_debut, lieu_id, date_fin, lieu_1_id, mission_id) VALUES
+            (NULL, %s, %s, %s, %s, %s, %s, %s, %s)
+    '''
+    args = (num_ordre, distance_km, transport_id, date_debut, lieu_depart_id, date_fin, lieu_arriver_id, mission_id)
+    mycursor.execute(sql, args)
+    get_db().commit()
+
+    message: str = (
+        f"Ajout d'une étape n°: {num_ordre} "
+        f"- distance en km: {distance_km} - id de transport: {transport_id} "
+        f"- date de début: {date_debut} "
+        f"- id de lieu de départ: {lieu_depart_id} "
+        f"- date de fin: {date_fin} - id de lieu d'arriver: {lieu_arriver_id} "
+        f"- id de mission: {mission_id} "
+    )
+    print(message)
+    flash(message, 'alert-success')
+    return redirect('/etape/show')
+
+
+# ==============================================================================
+#  lieu - BAUDON--RIGAL Marius
+# ==============================================================================
 
 
 @app.route('/lieu/show', methods=["GET"])

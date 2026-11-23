@@ -64,13 +64,13 @@ CREATE TABLE lieu (
 );
 
 CREATE TABLE etape (
-    id_etape INT AUTO_INCREMENT,
-    num_ordre INT NOT NULL,
-    distance_km INT NOT NULL,
+    id_etape INT NOT NULL AUTO_INCREMENT,
+    num_ordre INT,
+    distance_km INT,
     transport_id INT NOT NULL,
-    date_debut DATETIME NOT NULL,
+    date_debut DATETIME,
     lieu_id INT NOT NULL,
-    date_fin DATETIME NOT NULL,
+    date_fin DATETIME,
     lieu_1_id INT NOT NULL,
     mission_id INT NOT NULL,
     PRIMARY KEY(id_etape),
