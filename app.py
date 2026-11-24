@@ -86,6 +86,7 @@ ETAPE_ADD_ROUTE = '/etape/add'
 ETAPE_ADD_PAGE = 'etape/add_etape.html'
 ETAPE_EDIT_ROUTE = '/etape/edit'
 ETAPE_EDIT_PAGE = 'etape/edit_etape.html'
+ETAPE_DELETE_ROUTE = '/etape/delete'
 
 
 @app.route(ETAPE_SHOW_ROUTE, methods=["GET"])
@@ -160,7 +161,7 @@ def etape_add():
     )
 
 
-@app.route(ETAPE_ADD_ROUTE, methods=['POST'])
+@app.route(ETAPE_ADD_ROUTE, methods=["POST"])
 def valid_add_etape():
     """
     validation (soumission) du formulaire pour ajouter une etape
@@ -251,7 +252,7 @@ def valid_add_etape():
     return redirect(ETAPE_SHOW_ROUTE)
 
 
-@app.route(ETAPE_EDIT_ROUTE, methods=['GET'])
+@app.route(ETAPE_EDIT_ROUTE, methods=["GET"])
 def edit_etape():
     """
     affiche le formulaire pour modifier un type de vetement
@@ -325,7 +326,7 @@ def edit_etape():
     )
 
 
-@app.route(ETAPE_EDIT_ROUTE, methods=['POST'])
+@app.route(ETAPE_EDIT_ROUTE, methods=["POST"])
 def valid_edit_etape():
     """
     validation (soumission) du formulaire pour modifier une etape
@@ -419,6 +420,25 @@ def valid_edit_etape():
     )
     print(message)
     flash(message, 'alert-success')
+    return redirect(ETAPE_SHOW_ROUTE)
+
+
+@app.route(ETAPE_DELETE_ROUTE, methods=["GET"])
+def delete_etape():
+    etape_id = request.args.get('id')
+
+    mycursor = get_db().cursor()
+    sql = '''
+        DELETE FROM etape
+        WHERE id_etape=%s;
+    '''
+    args = (etape_id,)
+    mycursor.execute(sql, args)
+    get_db().commit()
+
+    message = f"Suppression de l\'étape d\'id: {etape_id}"
+    print(message)
+    flash(message, 'alert-warning')
     return redirect(ETAPE_SHOW_ROUTE)
 
 
