@@ -1,0 +1,123 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    <title>Modifier une etape</title>
+{% endblock %}
+
+{% block body %}
+    <table class="table table-hover">
+            <thead class="thead-dark">
+                <tr>
+                    <th>id</th>
+                    <th>num ordre</th>
+                    <th>distance en km</th>
+                    <th>date de début</th>
+                    <th>date de fin</th>
+                    <th>transport</th>
+                    <th>lieu de départ</th>
+                    <th>lieu d'arriver</th>
+                    <th>mission</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ etape.id }}</td>
+                    <td>{{ etape.num_ordre }}</td>
+                    <td>{{ etape.distance_km }}</td>
+                    <td>{{ etape.date_debut }}</td>
+                    <td>{{ etape.date_fin }}</td>
+                    <td class="col-foreign-key">{{ etape.transport_id }}</td>
+                    <td class="col-foreign-key">{{ etape.lieu_depart_id }}</td>
+                    <td class="col-foreign-key">{{ etape.lieu_arriver_id }}</td>
+                    <td class="col-foreign-key">{{ etape.mission_id }}</td>
+                </tr>
+            </tbody>
+        </table>
+    <div class="container py-4">
+        <h1 class="mb-4">Formulaire Etape</h1>
+
+        <form action="/etape/edit" method="post">
+            <!-- Champ caché ID -->
+            <input type="hidden" name="id" value="{{ etape.id }}">
+
+            <!-- num ordre -->
+            <div class="mb-3">
+              <label for="num_ordre" class="form-label">Numéro d'ordre</label>
+              <input type="number" class="form-control" id="num_ordre" name="num_ordre" min="1" value="{{ etape.num_ordre }}" placeholder="Saisir le numéro d'ordre de l'etape" required>
+            </div>
+
+            <!-- distance km -->
+            <div class="mb-3">
+              <label for="distance_km" class="form-label">Distance en km</label>
+              <input type="number" class="form-control" id="distance_km" name="distance_km" min="0" value="{{ etape.distance_km }}" placeholder="Saisir la distance en km que représente l'étape">
+            </div>
+
+            <!-- transport id -->
+            <div class="mb-3 form-field">
+                <label for="transport_id" class="form-label">Transport</label>
+                <select class="form-control" id="transport_id" name="transport_id" required>
+                    <option value="">Sélectionner le transport de l'étape</option>
+                    {% for transport in transports %}
+                        <option value="{{ transport.id }}" {% if transport.id == etape.transport_id %}selected{% endif %}>
+                            {{ transport.id }} - {{ transport.nom }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Date Début -->
+            <div class="mb-3">
+                <label for="date_debut" class="form-label">Date de début</label>
+                <input type="datetime-local" class="form-control" id="date_debut" name="date_debut" value="{{ etape.date_debut }}" placeholder="Saisir la date de début de l'étape">
+            </div>
+
+            <!-- lieu de depart -->
+            <div class="mb-3 form-field">
+                <label for="lieu_depart_id" class="form-label">Lieu initial de l'étape</label>
+                <select class="form-control" id="lieu_depart_id" name="lieu_depart_id" required>
+                    <option value="">Sélectionner le lieu initial de l'étape</option>
+                    {% for lieu in lieux %}
+                        <option value="{{ lieu.id }}" {% if lieu.id == etape.lieu_depart_id %}selected{% endif %}>
+                            {{ lieu.id }} - {{ lieu.nom }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Date de fin -->
+            <div class="mb-3">
+                <label for="date_fin" class="form-label">Date de fin</label>
+                <input type="datetime-local" class="form-control" id="date_fin" name="date_fin" value="{{ etape.date_fin }}" placeholder="Saisir la date de fin de l'étape">
+            </div>
+
+            <!-- lieu d'arriver -->
+            <div class="mb-3 form-field">
+                <label for="lieu_arriver_id" class="form-label">Lieu final de l'étape</label>
+                <select class="form-control" id="lieu_arriver_id" name="lieu_arriver_id" required>
+                    <option value="">Sélectionner le lieu final de l'étape</option>
+                    {% for lieu in lieux %}
+                        <option value="{{ lieu.id }}" {% if lieu.id == etape.lieu_arriver_id %}selected{% endif %}>
+                            {{ lieu.id }} - {{ lieu.nom }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Mission -->
+            <div class="mb-3 form-field">
+                <label for="mission_id" class="form-label">Mission</label>
+                <select class="form-control" id="mission_id" name="mission_id" required>
+                    <option value="">Sélectionner la mission dans la quelle l'étape fait partis</option>
+                    {% for mission in missions %}
+                        <option value="{{ mission.id }}" {% if mission.id == etape.mission_id %}selected{% endif %}>
+                            {{ mission.id }} - {{ mission.libelle }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Boutons -->
+            <button type="submit" class="btn btn-success">Enregistrer</button>
+        </form>
+    </div>
+{% endblock %}
