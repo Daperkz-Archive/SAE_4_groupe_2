@@ -12,38 +12,40 @@
     {% if etapes | length >= 1 %}
         <table class="table table-hover">
             <thead class="thead-dark">
-            <tr>
-                <th>id</th>
-                <th>num ordre</th>
-                <th>distance en km</th>
-                <th>date de début</th>
-                <th>date de fin</th>
-                <th>transport</th>
-                <th>lieu de départ</th>
-                <th>lieu d'arriver</th>
-                <th>mission</th>
-                <th>actions</th>
-            </tr>
-            </thead>
-            {% for etape in etapes %}
                 <tr>
-                    <td>{{ etape.id }}</td>
-                    <td>{{ etape.num_ordre }}</td>
-                    <td>{{ etape.distance_km }}</td>
-                    <td>{{ etape.date_debut }}</td>
-                    <td>{{ etape.date_fin }}</td>
-                    <td>{{ etape.transport_id }} - {{ etape.nom_transport }}</td>
-                    <td>{{ etape.lieu_depart_id }} - {{ etape.nom_lieu_depart }}</td>
-                    <td>{{ etape.lieu_arriver_id }} - {{ etape.nom_lieu_arrivee }}</td>
-                    <td>{{ etape.mission_id }} - {{ etape.libelle_mission }}</td>
-                    <td>
-                        <a href="/etape/edit?id={{ etape.id }}"   class="btn btn-warning">editer</a>&nbsp;
-                        <a href="/etape/delete?id={{ etape.id }}"   class="btn btn-danger">supprimer</a>
-                    </td>
+                    <th>id</th>
+                    <th>num ordre</th>
+                    <th>distance en km</th>
+                    <th>date de début</th>
+                    <th>date de fin</th>
+                    <th>transport</th>
+                    <th>lieu de départ</th>
+                    <th>lieu d'arriver</th>
+                    <th>mission</th>
+                    <th>actions</th>
                 </tr>
-            {% endfor %}
+            </thead>
+            <tbody>
+                {% for etape in etapes %}
+                    <tr>
+                        <td>{{ etape.id }}</td>
+                        <td>{{ etape.num_ordre }}</td>
+                        <td>{{ etape.distance_km }}</td>
+                        <td>{{ etape.date_debut }}</td>
+                        <td>{{ etape.date_fin }}</td>
+                        <td class="col-foreign-key">{{ etape.transport_id }} - {{ etape.nom_transport }}</td>
+                        <td class="col-foreign-key">{{ etape.lieu_depart_id }} - {{ etape.nom_lieu_depart }}</td>
+                        <td class="col-foreign-key">{{ etape.lieu_arriver_id }} - {{ etape.nom_lieu_arrivee }}</td>
+                        <td class="col-foreign-key">{{ etape.mission_id }} - {{ etape.libelle_mission }}</td>
+                        <td>
+                            <a href="/etape/edit?id={{ etape.id }}"   class="btn btn-warning">editer</a>&nbsp;
+                            <a href="/etape/delete?id={{ etape.id }}"   class="btn btn-danger">supprimer</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
         </table>
     {% else %}
-        <h2> la liste des étapes est vide</h2>
+        <h2> Il n'y a aucune étape </h2>
     {% endif %}
 {% endblock %}

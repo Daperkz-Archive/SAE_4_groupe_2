@@ -8,7 +8,7 @@
     max-height: 50px;
 }
 
-.donnee-liste .col-foreign-key {
+tbody>tr>.col-foreign-key {
     color: red;
 }
 

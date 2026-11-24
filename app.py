@@ -209,10 +209,29 @@ def valid_add_etape():
         return redirect('/etape/add')
 
     sql = '''
-        INSERT INTO etape(id_etape, num_ordre, distance_km, transport_id, date_debut, lieu_id, date_fin, lieu_1_id, mission_id) VALUES
+        INSERT INTO etape(
+            id_etape,
+            num_ordre,
+            distance_km,
+            transport_id,
+            date_debut,
+            lieu_id,
+            date_fin,
+            lieu_1_id,
+            mission_id
+        ) VALUES
             (NULL, %s, %s, %s, %s, %s, %s, %s, %s)
     '''
-    args = (num_ordre, distance_km, transport_id, date_debut, lieu_depart_id, date_fin, lieu_arriver_id, mission_id)
+    args = (
+        num_ordre,
+        distance_km,
+        transport_id,
+        date_debut,
+        lieu_depart_id,
+        date_fin,
+        lieu_arriver_id,
+        mission_id
+    )
     mycursor.execute(sql, args)
     get_db().commit()
 
