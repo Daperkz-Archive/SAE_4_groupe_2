@@ -59,11 +59,407 @@ def menu():
 # ==============================================================================
 #  agent - BELEBBAYDA Yassine
 # ==============================================================================
+AGENT_SHOW_ROUTE = '/agent/show'
+AGENT_SHOW_PAGE = 'agent/show_agent.html'
 
+AGENT_ADD_ROUTE = '/agent/add'
+AGENT_ADD_PAGE = 'agent/add_agent.html'
 
-@app.route('/agent/show', methods=["GET"])
+AGENT_EDIT_ROUTE = '/agent/edit'
+AGENT_EDIT_PAGE = 'agent/edit_agent.html'
+
+AGENT_DELETE_ROUTE = '/agent/delete'
+
+AGENT_ETAT_ROUTE = '/agent/etat'
+AGENT_ETAT_PAGE = 'agent/etat_agent.html'
+
+@app.route(AGENT_SHOW_ROUTE, methods=["GET"])
 def agent_show():
-    return render_template('agent/show_agent.html')
+
+    mycursor = get_db().cursor()
+
+    sql = '''
+        SELECT
+            agent.id_agent AS id,
+            agent.prenom_agent AS prenom,
+            agent.adresse_agent AS adresse,
+            agent.telephone_agent AS telephone,
+            agent.salaire AS salaire,
+            agent.id_ville AS id_ville,
+            ville.libelle_ville AS ville,
+            COUNT(mission.id_mission) AS nbr_missions
+        FROM agent
+        LEFT JOIN ville
+            ON ville.id_ville = agent.id_ville
+        LEFT JOIN mission
+            ON mission.id_agent = agent.id_agent
+        GROUP BY
+            agent.id_agent,
+            agent.prenom_agent,
+            agent.adresse_agent,
+            agent.telephone_agent,
+            agent.salaire,
+            agent.id_ville,
+            ville.libelle_ville
+        ORDER BY agent.id_agent;
+    '''
+
+    mycursor.execute(sql)
+    liste_agents = mycursor.fetchall()
+
+    return render_template(
+        AGENT_SHOW_PAGE,
+        agents=liste_agents
+    )
+
+@app.route(AGENT_ADD_ROUTE, methods=["GET"])
+def agent_add():
+
+    mycursor = get_db().cursor()
+
+    sql = '''
+        SELECT
+            id_ville AS id,
+            libelle_ville AS nom
+        FROM ville;
+    '''
+
+    mycursor.execute(sql)
+    villes = mycursor.fetchall()
+
+    return render_template(
+        AGENT_ADD_PAGE,
+        villes=villes
+    )
+
+@app.route(AGENT_ADD_ROUTE, methods=["POST"])
+def valid_add_agent():
+
+    prenom = request.form.get('prenom') or None
+    adresse = request.form.get('adresse') or None
+    telephone = request.form.get('telephone') or None
+    salaire = request.form.get('salaire') or None
+    ville_id = request.form.get('ville_id') or None
+
+    if not prenom or not adresse or not telephone or not salaire or not ville_id:
+        flash("Veuillez remplir tous les champs.", "alert-warning")
+        return redirect(AGENT_ADD_ROUTE)
+
+    try:
+        salaire = float(salaire)
+        ville_id = int(ville_id)
+
+        if salaire < 0:
+            raise ValueError
+
+    except ValueError:
+        flash("Veuillez saisir un salaire et une ville valides.", "alert-warning")
+        return redirect(AGENT_ADD_ROUTE)
+
+    mycursor = get_db().cursor()
+
+    sql = '''
+        INSERT INTO agent (
+            id_agent,
+            prenom_agent,
+            adresse_agent,
+            telephone_agent,
+            salaire,
+            id_ville
+        )
+        VALUES (NULL, %s, %s, %s, %s, %s);
+    '''
+
+    args = (prenom, adresse, telephone, salaire, ville_id)
+
+    mycursor.execute(sql, args)
+    get_db().commit()
+
+    flash("Agent ajouté avec succès.", "alert-success")
+
+    return redirect(AGENT_SHOW_ROUTE)
+
+@app.route(AGENT_EDIT_ROUTE, methods=["GET"])
+def edit_agent():
+
+    agent_id = request.args.get('id')
+
+    if agent_id is None or not agent_id.isnumeric():
+        flash("Identifiant agent invalide.", "alert-danger")
+        return redirect(AGENT_SHOW_ROUTE)
+
+    mycursor = get_db().cursor()
+
+    sql = '''
+        SELECT
+            id_agent AS id,
+            prenom_agent AS prenom,
+            adresse_agent AS adresse,
+            telephone_agent AS telephone,
+            salaire AS salaire,
+            id_ville AS ville_id
+        FROM agent
+        WHERE id_agent = %s;
+    '''
+
+    mycursor.execute(sql, (agent_id,))
+    agent = mycursor.fetchone()
+
+    if agent is None:
+        flash("Agent introuvable.", "alert-danger")
+        return redirect(AGENT_SHOW_ROUTE)
+
+    sql = '''
+        SELECT
+            id_ville AS id,
+            libelle_ville AS nom
+        FROM ville;
+    '''
+
+    mycursor.execute(sql)
+    villes = mycursor.fetchall()
+
+    return render_template(
+        AGENT_EDIT_PAGE,
+        agent=agent,
+        villes=villes
+    )
+
+@app.route(AGENT_EDIT_ROUTE, methods=["POST"])
+def valid_edit_agent():
+
+    agent_id = request.form.get('id')
+    prenom = request.form.get('prenom') or None
+    adresse = request.form.get('adresse') or None
+    telephone = request.form.get('telephone') or None
+    salaire = request.form.get('salaire') or None
+    ville_id = request.form.get('ville_id') or None
+
+    if agent_id is None or not agent_id.isnumeric():
+        flash("Identifiant agent invalide.", "alert-danger")
+        return redirect(AGENT_SHOW_ROUTE)
+
+    if not prenom or not adresse or not telephone or not salaire or not ville_id:
+        flash("Veuillez remplir tous les champs.", "alert-warning")
+        return redirect(f"{AGENT_EDIT_ROUTE}?id={agent_id}")
+
+    try:
+        salaire = float(salaire)
+        ville_id = int(ville_id)
+
+        if salaire < 0:
+            raise ValueError
+
+    except ValueError:
+        flash("Veuillez saisir un salaire et une ville valides.", "alert-warning")
+        return redirect(f"{AGENT_EDIT_ROUTE}?id={agent_id}")
+
+    mycursor = get_db().cursor()
+
+    sql = '''
+        UPDATE agent SET
+            prenom_agent = %s,
+            adresse_agent = %s,
+            telephone_agent = %s,
+            salaire = %s,
+            id_ville = %s
+        WHERE id_agent = %s;
+    '''
+
+    args = (
+        prenom,
+        adresse,
+        telephone,
+        salaire,
+        ville_id,
+        agent_id
+    )
+
+    mycursor.execute(sql, args)
+    get_db().commit()
+
+    flash("Agent modifié avec succès.", "alert-success")
+
+    return redirect(AGENT_SHOW_ROUTE)
+
+@app.route(AGENT_DELETE_ROUTE, methods=["GET"])
+def delete_agent():
+
+    agent_id = request.args.get('id')
+
+    if agent_id is None or not agent_id.isnumeric():
+        flash("Identifiant agent invalide.", "alert-danger")
+        return redirect(AGENT_SHOW_ROUTE)
+
+    mycursor = get_db().cursor()
+
+    sql = '''
+        SELECT COUNT(*) AS total
+        FROM mission
+        WHERE id_agent = %s;
+    '''
+
+    mycursor.execute(sql, (agent_id,))
+    resultat = mycursor.fetchone()
+
+    if resultat['total'] > 0:
+        flash(
+            "Impossible de supprimer cet agent : il possède des missions.",
+            "alert-danger"
+        )
+        return redirect(AGENT_SHOW_ROUTE)
+
+    sql = '''
+        DELETE FROM agent
+        WHERE id_agent = %s;
+    '''
+
+    mycursor.execute(sql, (agent_id,))
+    get_db().commit()
+
+    flash("Agent supprimé avec succès.", "alert-warning")
+
+    return redirect(AGENT_SHOW_ROUTE)
+
+@app.route(AGENT_ETAT_ROUTE, methods=["GET"])
+def agent_etat():
+
+    mycursor = get_db().cursor()
+
+    ville_id = request.args.get('ville_id')
+    agent_id = request.args.get('agent_id')
+    salaire_min = request.args.get('salaire_min')
+    salaire_max = request.args.get('salaire_max')
+
+    sql = '''
+        SELECT id_ville AS id, libelle_ville AS nom
+        FROM ville;
+    '''
+    mycursor.execute(sql)
+    villes = mycursor.fetchall()
+
+    sql = '''
+        SELECT id_agent AS id, prenom_agent AS prenom
+        FROM agent;
+    '''
+    mycursor.execute(sql)
+    agents = mycursor.fetchall()
+
+    conditions = []
+    args = []
+
+    if ville_id:
+        conditions.append("agent.id_ville = %s")
+        args.append(ville_id)
+
+    if agent_id:
+        conditions.append("agent.id_agent = %s")
+        args.append(agent_id)
+
+    if salaire_min:
+        conditions.append("agent.salaire >= %s")
+        args.append(salaire_min)
+
+    if salaire_max:
+        conditions.append("agent.salaire <= %s")
+        args.append(salaire_max)
+
+    where_sql = ""
+
+    if conditions:
+        where_sql = "WHERE " + " AND ".join(conditions)
+
+    sql = f'''
+        SELECT
+            agent.id_agent AS id,
+            agent.prenom_agent AS prenom,
+            agent.adresse_agent AS adresse,
+            agent.telephone_agent AS telephone,
+            agent.salaire AS salaire,
+            ville.libelle_ville AS ville,
+            COUNT(mission.id_mission) AS nbr_missions
+        FROM agent
+        LEFT JOIN ville
+            ON ville.id_ville = agent.id_ville
+        LEFT JOIN mission
+            ON mission.id_agent = agent.id_agent
+        {where_sql}
+        GROUP BY
+            agent.id_agent,
+            agent.prenom_agent,
+            agent.adresse_agent,
+            agent.telephone_agent,
+            agent.salaire,
+            ville.libelle_ville
+        ORDER BY agent.id_agent;
+    '''
+
+    mycursor.execute(sql, args)
+    liste_agents = mycursor.fetchall()
+
+    sql = f'''
+        SELECT COUNT(*) AS total
+        FROM agent
+        {where_sql};
+    '''
+
+    mycursor.execute(sql, args)
+    total_agents = mycursor.fetchone()['total']
+
+    sql = f'''
+        SELECT AVG(agent.salaire) AS moyenne
+        FROM agent
+        {where_sql};
+    '''
+
+    mycursor.execute(sql, args)
+    moyenne_salaire = mycursor.fetchone()['moyenne']
+
+    sql = f'''
+        SELECT
+            ville.libelle_ville AS ville,
+            COUNT(agent.id_agent) AS nombre_agents
+        FROM agent
+        LEFT JOIN ville
+            ON ville.id_ville = agent.id_ville
+        {where_sql}
+        GROUP BY ville.id_ville, ville.libelle_ville
+        ORDER BY ville.libelle_ville;
+    '''
+
+    mycursor.execute(sql, args)
+    agents_par_ville = mycursor.fetchall()
+
+    sql = f'''
+        SELECT
+            mission.id_mission AS id_mission,
+            mission.libelle_mission AS libelle_mission,
+            agent.id_agent AS agent_id,
+            agent.prenom_agent AS prenom_agent
+        FROM mission
+        INNER JOIN agent
+            ON agent.id_agent = mission.id_agent
+        {where_sql}
+        ORDER BY agent.id_agent, mission.id_mission;
+    '''
+
+    mycursor.execute(sql, args)
+    liste_missions = mycursor.fetchall()
+
+    return render_template(
+        AGENT_ETAT_PAGE,
+        villes=villes,
+        agents=agents,
+        liste_agents=liste_agents,
+        total_agents=total_agents,
+        moyenne_salaire=moyenne_salaire,
+        agents_par_ville=agents_par_ville,
+        liste_missions=liste_missions,
+        ville_id=ville_id,
+        agent_id=agent_id,
+        salaire_min=salaire_min,
+        salaire_max=salaire_max
+    )
 
 
 # ==============================================================================
