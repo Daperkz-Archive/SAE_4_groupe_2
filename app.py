@@ -59,6 +59,8 @@ def menu():
 # ==============================================================================
 #  agent - BELEBBAYDA Yassine
 # ==============================================================================
+
+
 AGENT_SHOW_ROUTE = '/agent/show'
 AGENT_SHOW_PAGE = 'agent/show_agent.html'
 
@@ -72,6 +74,7 @@ AGENT_DELETE_ROUTE = '/agent/delete'
 
 AGENT_ETAT_ROUTE = '/agent/etat'
 AGENT_ETAT_PAGE = 'agent/etat_agent.html'
+
 
 @app.route(AGENT_SHOW_ROUTE, methods=["GET"])
 def agent_show():
@@ -112,6 +115,7 @@ def agent_show():
         agents=liste_agents
     )
 
+
 @app.route(AGENT_ADD_ROUTE, methods=["GET"])
 def agent_add():
 
@@ -132,6 +136,7 @@ def agent_add():
         villes=villes
     )
 
+
 @app.route(AGENT_ADD_ROUTE, methods=["POST"])
 def valid_add_agent():
 
@@ -141,7 +146,8 @@ def valid_add_agent():
     salaire = request.form.get('salaire') or None
     ville_id = request.form.get('ville_id') or None
 
-    if not prenom or not adresse or not telephone or not salaire or not ville_id:
+    if (not prenom or not adresse or
+            not telephone or not salaire or not ville_id):
         flash("Veuillez remplir tous les champs.", "alert-warning")
         return redirect(AGENT_ADD_ROUTE)
 
@@ -153,7 +159,9 @@ def valid_add_agent():
             raise ValueError
 
     except ValueError:
-        flash("Veuillez saisir un salaire et une ville valides.", "alert-warning")
+        flash(
+            "Veuillez saisir un salaire et une ville valides.", "alert-warning"
+        )
         return redirect(AGENT_ADD_ROUTE)
 
     mycursor = get_db().cursor()
@@ -178,6 +186,7 @@ def valid_add_agent():
     flash("Agent ajouté avec succès.", "alert-success")
 
     return redirect(AGENT_SHOW_ROUTE)
+
 
 @app.route(AGENT_EDIT_ROUTE, methods=["GET"])
 def edit_agent():
@@ -225,6 +234,7 @@ def edit_agent():
         villes=villes
     )
 
+
 @app.route(AGENT_EDIT_ROUTE, methods=["POST"])
 def valid_edit_agent():
 
@@ -239,7 +249,8 @@ def valid_edit_agent():
         flash("Identifiant agent invalide.", "alert-danger")
         return redirect(AGENT_SHOW_ROUTE)
 
-    if not prenom or not adresse or not telephone or not salaire or not ville_id:
+    if (not prenom or not adresse or
+            not telephone or not salaire or not ville_id):
         flash("Veuillez remplir tous les champs.", "alert-warning")
         return redirect(f"{AGENT_EDIT_ROUTE}?id={agent_id}")
 
@@ -251,7 +262,9 @@ def valid_edit_agent():
             raise ValueError
 
     except ValueError:
-        flash("Veuillez saisir un salaire et une ville valides.", "alert-warning")
+        flash(
+            "Veuillez saisir un salaire et une ville valides.", "alert-warning"
+        )
         return redirect(f"{AGENT_EDIT_ROUTE}?id={agent_id}")
 
     mycursor = get_db().cursor()
@@ -281,6 +294,7 @@ def valid_edit_agent():
     flash("Agent modifié avec succès.", "alert-success")
 
     return redirect(AGENT_SHOW_ROUTE)
+
 
 @app.route(AGENT_DELETE_ROUTE, methods=["GET"])
 def delete_agent():
@@ -320,6 +334,7 @@ def delete_agent():
     flash("Agent supprimé avec succès.", "alert-warning")
 
     return redirect(AGENT_SHOW_ROUTE)
+
 
 @app.route(AGENT_ETAT_ROUTE, methods=["GET"])
 def agent_etat():
@@ -483,6 +498,8 @@ ETAPE_ADD_PAGE = 'etape/add_etape.html'
 ETAPE_EDIT_ROUTE = '/etape/edit'
 ETAPE_EDIT_PAGE = 'etape/edit_etape.html'
 ETAPE_DELETE_ROUTE = '/etape/delete'
+ETAPE_ETAT_ROUTE = '/etape/etat'
+ETAPE_ETAT_PAGE = 'etape/etat_etape.html'
 
 
 @app.route(ETAPE_SHOW_ROUTE, methods=["GET"])
@@ -836,6 +853,170 @@ def delete_etape():
     print(message)
     flash(message, 'alert-warning')
     return redirect(ETAPE_SHOW_ROUTE)
+
+
+def select_etape_options():
+    mycursor = get_db().cursor()
+    mycursor.execute('''
+        SELECT id_mission, libelle_mission
+        FROM mission
+        ORDER BY id_mission;
+    ''')
+    missions = mycursor.fetchall()
+
+    mycursor.execute('''
+        SELECT id_transport, nom_transport
+        FROM transport
+        ORDER BY nom_transport;
+    ''')
+    transports = mycursor.fetchall()
+
+    mycursor.execute('''
+        SELECT id_lieu, nom_lieu
+        FROM lieu
+        ORDER BY nom_lieu;
+    ''')
+    lieux = mycursor.fetchall()
+
+    return missions, transports, lieux
+
+
+@app.route(ETAPE_ETAT_ROUTE, methods=["GET"])
+def etat_etape() -> str:
+    missions, transports, lieux = select_etape_options()
+    filters = {
+        'mission_id': '',
+        'dateDebut': '',
+        'dateFin': '',
+        'transport_id': '',
+        'lieu_id': '',
+        'lieu_1_id': '',
+    }
+    return render_template(
+        ETAPE_ETAT_PAGE,
+        etapes=[],
+        bilan=None,
+        missions=missions,
+        transports=transports,
+        lieux=lieux,
+        filters=filters,
+        rapport_demande=False,
+    )
+
+
+def select_etape_rapport(filters):
+    params = (
+        filters['mission_id'], filters['mission_id'],
+        filters['dateDebut'], filters['dateDebut'],
+        filters['dateFin'], filters['dateFin'],
+        filters['transport_id'], filters['transport_id'],
+        filters['lieu_id'], filters['lieu_id'],
+        filters['lieu_1_id'], filters['lieu_1_id']
+    )
+    mycursor = get_db().cursor()
+    sql = '''
+        SELECT
+            etape.id_etape,
+            etape.num_ordre,
+            etape.distance_km,
+            etape.date_debut,
+            etape.date_fin,
+            etape.transport_id,
+            transport.nom_transport,
+            etape.lieu_id,
+            lieu_depart.nom_lieu AS nom_lieu_depart,
+            etape.lieu_1_id,
+            lieu_arrivee.nom_lieu  AS nom_lieu_arrivee,
+            etape.mission_id
+        FROM etape
+        INNER JOIN transport
+            ON transport.id_transport = etape.transport_id
+        INNER JOIN lieu AS lieu_depart
+            ON lieu_depart.id_lieu = etape.lieu_id
+        INNER JOIN lieu AS lieu_arrivee
+            ON lieu_arrivee.id_lieu = etape.lieu_1_id
+        WHERE (%s = '' OR etape.mission_id = %s)
+            AND (%s = '' OR DATE(etape.date_debut) >= NULLIF(%s, ''))
+            AND (%s = '' OR DATE(etape.date_fin) <= NULLIF(%s, ''))
+            AND (%s = '' OR etape.transport_id = %s)
+            AND (%s = '' OR etape.lieu_id = %s)
+            AND (%s = '' OR etape.lieu_1_id = %s)
+        ORDER BY etape.date_debut, etape.num_ordre, etape.id_etape;
+    '''
+    mycursor.execute(sql, params)
+    etapes = mycursor.fetchall()
+
+    sql = '''
+        SELECT
+            COALESCE(SUM(etape.distance_km), 0) AS distance_totale,
+            COUNT(etape.id_etape) AS nombre_etapes,
+            AVG(etape.distance_km) AS distance_moyenne,
+            COALESCE(
+                SUM(TIMESTAMPDIFF(SECOND, etape.date_debut, etape.date_fin)),
+                0
+            ) AS duree_totale_secondes
+        FROM etape
+        WHERE (%s = '' OR etape.mission_id = %s)
+            AND (%s = '' OR DATE(etape.date_debut) >= NULLIF(%s, ''))
+            AND (%s = '' OR DATE(etape.date_fin) <= NULLIF(%s, ''))
+            AND (%s = '' OR etape.transport_id = %s)
+            AND (%s = '' OR etape.lieu_id = %s)
+            AND (%s = '' OR etape.lieu_1_id = %s);
+    '''
+    mycursor.execute(sql, params)
+    bilan = mycursor.fetchone()
+
+    return etapes, bilan
+
+
+@app.route(ETAPE_ETAT_ROUTE, methods=["POST"])
+def valid_etat_etape():
+    missions, transports, lieux = select_etape_options()
+    mission_id = request.form.get('mission_id', '').strip()
+    date_debut = request.form.get('dateDebut', '').strip()
+    date_fin = request.form.get('dateFin', '').strip()
+    transport_id = request.form.get('transport_id', '').strip()
+    lieu_id = request.form.get('lieu_id', '').strip()
+    lieu_1_id = request.form.get('lieu_1_id', '').strip()
+    message = (
+        f"mission_id: {mission_id}, dateDebut: {date_debut}, "
+        f"dateFin: {date_fin}, transport_id: {transport_id}, "
+        f"lieu_id: {lieu_id}, lieu_1_id: {lieu_1_id}"
+    )
+    flash(message, 'alert-info')
+
+    filters = {
+        'mission_id': mission_id,
+        'dateDebut': date_debut,
+        'dateFin': date_fin,
+        'transport_id': transport_id,
+        'lieu_id': lieu_id,
+        'lieu_1_id': lieu_1_id,
+    }
+    filters_valid = (
+        date_debut == '' or date_fin == '' or date_debut <= date_fin
+    )
+    etapes = []
+    bilan = None
+
+    if filters_valid:
+        etapes, bilan = select_etape_rapport(filters)
+    else:
+        flash(
+            "La date de début doit précéder la date de fin.", 'alert-warning'
+        )
+
+    return render_template(
+        ETAPE_ETAT_PAGE,
+        etapes=etapes,
+        bilan=bilan,
+        missions=missions,
+        transports=transports,
+        lieux=lieux,
+        filters=filters,
+        filters_valid=filters_valid,
+        rapport_demande=True,
+    )
 
 
 # ==============================================================================
