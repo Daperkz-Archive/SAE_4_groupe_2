@@ -1,0 +1,154 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    <title>État des lieux</title>
+{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <h1><b>État des lieux</b></h1>
+        <a href="/lieu/show" class="btn btn-primary mb-3">Retour aux lieux</a>
+
+        <h2>Filtres</h2>
+        <form action="/lieu/etat" method="post">
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <label for="id_type_lieu" class="form-label">Type de lieu</label>
+                    <select class="form-control" id="id_type_lieu" name="id_type_lieu">
+                        <option value="">Tous les types</option>
+                        {% for type_lieu in type_lieus %}
+                            <option value="{{ type_lieu.id_type_lieu }}"
+                                {% if type_lieu.id_type_lieu|string == filters.id_type_lieu %}selected{% endif %}>
+                                {{ type_lieu.libelle_type_lieu }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="nom_lieu" class="form-label">Nom du lieu</label>
+                    <input class="form-control" type="search" id="nom_lieu" name="nom_lieu"
+                           value="{{ filters.nom_lieu }}" placeholder="Rechercher par nom">
+                </div>
+                <div class="col-md-2">
+                    <label for="surface_min" class="form-label">Surface minimale (m²)</label>
+                    <input class="form-control" type="number" id="surface_min" name="surface_min"
+                           min="0" step="0.01" value="{{ filters.surface_min }}">
+                </div>
+                <div class="col-md-2">
+                    <label for="surface_max" class="form-label">Surface maximale (m²)</label>
+                    <input class="form-control" type="number" id="surface_max" name="surface_max"
+                           min="0" step="0.01" value="{{ filters.surface_max }}">
+                </div>
+                <div class="col-md-4">
+                    <label for="id_mission" class="form-label">Mission</label>
+                    <select class="form-control" id="id_mission" name="id_mission">
+                        <option value="">Toutes les missions</option>
+                        {% for mission in missions %}
+                            <option value="{{ mission.id_mission }}"
+                                {% if mission.id_mission|string == filters.id_mission %}selected{% endif %}>
+                                {{ mission.id_mission }} - {{ mission.libelle_mission }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success mt-3">Générer le rapport</button>
+            <a href="/lieu/etat" class="btn btn-secondary mt-3">Effacer les filtres</a>
+        </form>
+
+        {% if rapport_valide %}
+            <h2 class="mt-4">Synthèse</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h5">Nombre total de lieux</h3>
+                            <p class="card-text">{{ bilan.nombre_lieux }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h5">Surface moyenne</h3>
+                            <p class="card-text">
+                                {% if bilan.surface_moyenne is not none %}
+                                    {{ bilan.surface_moyenne|round(2) }} m²
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h5">Plus grande surface</h3>
+                            <p class="card-text">
+                                {% if lieu_surface_max %}
+                                    {{ lieu_surface_max.nom_lieu }} — {{ bilan.surface_max }} m²
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h2>Répartition par type</h2>
+            {% if repartition_types %}
+                <table class="table table-hover">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>Type de lieu</th>
+                            <th>Nombre de lieux</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for type_lieu in repartition_types %}
+                            <tr>
+                                <td>{{ type_lieu.libelle_type_lieu }}</td>
+                                <td>{{ type_lieu.nombre_lieux }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>Aucun lieu ne correspond aux filtres sélectionnés.</p>
+            {% endif %}
+
+            <h2>Répertoire et fréquentation</h2>
+            {% if lieux %}
+                <table class="table table-hover">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>Lieu</th>
+                            <th>Adresse</th>
+                            <th>Type</th>
+                            <th>Surface (m²)</th>
+                            <th>Nombre d'étapes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for lieu in lieux %}
+                            <tr>
+                                <td>{{ lieu.nom_lieu }}</td>
+                                <td>{{ lieu.adresse }}</td>
+                                <td>{{ lieu.libelle_type_lieu }}</td>
+                                <td>{{ lieu.surface_m2 }}</td>
+                                <td>{{ lieu.nombre_etapes }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>Aucun lieu ne correspond aux filtres sélectionnés.</p>
+            {% endif %}
+        {% elif not rapport_demande %}
+            <p class="mt-3">Choisissez vos filtres puis générez le rapport.</p>
+        {% endif %}
+    </div>
+{% endblock %}
