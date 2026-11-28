@@ -1063,14 +1063,21 @@ def parse_optional_id(value):
 
 
 def parse_optional_surface(value):
-    surface = Decimal(value) if value else None
-    if surface is not None and (not surface.is_finite() or surface < 0):
-        raise InvalidOperation
+    surface = float(value) if value else None
+    if surface is not None and not 0 <= surface < float('inf'):
+        raise ValueError
     return surface
 
 
-def render_etat_lieu(filters, rapport_demande=False, rapport_valide=False, bilan=None,
-                     repartition_types=None, lieux=None, lieu_surface_max=None):
+def render_etat_lieu(
+    filters,
+    rapport_demande=False,
+    rapport_valide=False,
+    bilan=None,
+    repartition_types=None,
+    lieux=None,
+    lieu_surface_max=None,
+):
     cursor = get_db().cursor()
     cursor.execute('''
         SELECT id_type_lieu, libelle_type_lieu
@@ -1126,21 +1133,35 @@ def valid_etat_lieu():
         id_mission = parse_optional_id(filters['id_mission'])
     except ValueError:
         id_type_lieu = id_mission = None
-        erreurs.append("Le type de lieu ou la mission sélectionnée est invalide.")
+        erreurs.append(
+            "Le type de lieu ou la mission sélectionnée est invalide."
+        )
 
     try:
         surface_min = parse_optional_surface(filters['surface_min'])
         surface_max = parse_optional_surface(filters['surface_max'])
-    except InvalidOperation:
+    except ValueError:
         surface_min = surface_max = None
-        erreurs.append("Les superficies doivent être des nombres positifs ou nuls.")
+        erreurs.append(
+            "Les superficies doivent être des nombres positifs ou nuls."
+        )
 
-    if surface_min is not None and surface_max is not None and surface_min > surface_max:
-        erreurs.append("La surface minimale ne peut pas dépasser la surface maximale.")
+    if (
+        surface_min is not None
+        and surface_max is not None
+        and surface_min > surface_max
+    ):
+        erreurs.append(
+            "La surface minimale ne peut pas dépasser la surface maximale."
+        )
 
     if erreurs:
         flash(' '.join(erreurs), 'alert-danger')
-        return render_etat_lieu(filters, rapport_demande=True, rapport_valide=False, bilan=None)
+        return render_etat_lieu(
+            filters,
+            rapport_demande=True,
+            rapport_valide=False,
+        )
 
     where_sql = '''
         WHERE (%s IS NULL OR l.type_lieu_id = %s)
@@ -1185,23 +1206,32 @@ def valid_etat_lieu():
     ''', filtres_lieu)
     repartition_types = cursor.fetchall()
 
-    cursor.execute('''
+    sql_lieux = (
+        '''
         SELECT l.id_lieu, l.nom_lieu, l.adresse, l.surface_m2,
                t.libelle_type_lieu,
                COUNT(DISTINCT e.id_etape) AS nombre_etapes
         FROM lieu l
         INNER JOIN type_lieu t ON t.id_type_lieu = l.type_lieu_id
         LEFT JOIN etape e
-            ON (e.lieu_id = l.id_lieu OR e.lieu_1_id = l.id_lieu)''' +
-        mission_join + where_sql + '''
+            ON (e.lieu_id = l.id_lieu OR e.lieu_1_id = l.id_lieu)
+        '''
+        + mission_join
+        + where_sql
+        + '''
         GROUP BY l.id_lieu, l.nom_lieu, l.adresse, l.surface_m2,
                  t.libelle_type_lieu
         ORDER BY l.nom_lieu;
-    ''', mission_params + filtres_lieu)
+        '''
+    )
+    cursor.execute(sql_lieux, mission_params + filtres_lieu)
     lieux = cursor.fetchall()
 
     lieu_surface_max = next(
-        (lieu for lieu in lieux if lieu['surface_m2'] == bilan['surface_max']),
+        (
+            lieu for lieu in lieux
+            if float(lieu['surface_m2']) == float(bilan['surface_max'])
+        ),
         None,
     )
     return render_etat_lieu(
@@ -1264,8 +1294,9 @@ def delete_lieu():
     except pymysql.err.IntegrityError:
         get_db().rollback()
         flash(
-            "Impossible de supprimer ce lieu : il est utilisé dans une ou plusieurs étapes. "
-            "Supprimez ou modifiez d'abord les étapes associées.",
+            "Impossible de supprimer ce lieu : il est utilisé dans une "
+            "ou plusieurs étapes. Supprimez ou modifiez d'abord les étapes "
+            "associées.",
             "alert-danger",
         )
         return redirect(LIEU_SHOW_ROUTE)
@@ -1301,7 +1332,11 @@ def edit_lieu():
           '''
     mycursor.execute(sql)
     liste_type_lieus = mycursor.fetchall()
-    return render_template(LIEU_EDIT_PAGE, lieu=lieu, type_lieus=liste_type_lieus)
+    return render_template(
+        LIEU_EDIT_PAGE,
+        lieu=lieu,
+        type_lieus=liste_type_lieus,
+    )
 
 
 @app.route(LIEU_EDIT_ROUTE, methods=['POST'])
