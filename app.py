@@ -1024,9 +1024,309 @@ def valid_etat_etape():
 # ==============================================================================
 
 
-@app.route('/lieu/show', methods=["GET"])
-def lieu_show():
-    return render_template('lieu/show_lieu.html')
+LIEU_SHOW_ROUTE = '/lieu/show'
+LIEU_SHOW_PAGE = 'lieu/show_lieu.html'
+LIEU_ADD_ROUTE = '/lieu/add'
+LIEU_ADD_PAGE = 'lieu/add_lieu.html'
+LIEU_EDIT_ROUTE = '/lieu/edit'
+LIEU_EDIT_PAGE = 'lieu/edit_lieu.html'
+LIEU_DELETE_ROUTE = '/lieu/delete'
+LIEU_ETAT_ROUTE = '/lieu/etat'
+LIEU_ETAT_PAGE = 'lieu/etat_lieu.html'
+
+
+@app.route('/')
+@app.route(LIEU_SHOW_ROUTE)
+def show_lieu():
+    mycursor = get_db().cursor()
+    sql = '''
+          SELECT lieu.id_lieu
+                , lieu.nom_lieu
+                , lieu.adresse
+                , lieu.surface_m2
+                , lieu.type_lieu_id
+                , type_lieu.libelle_type_lieu
+           FROM lieu
+           INNER JOIN type_lieu ON type_lieu.id_type_lieu = lieu.type_lieu_id
+           ORDER BY lieu.nom_lieu;
+          '''
+    mycursor.execute(sql)
+    liste_lieus = mycursor.fetchall()
+    return render_template(LIEU_SHOW_PAGE, lieus=liste_lieus)
+
+
+def parse_optional_id(value):
+    identifier = int(value) if value else None
+    if identifier is not None and identifier <= 0:
+        raise ValueError
+    return identifier
+
+
+def parse_optional_surface(value):
+    surface = Decimal(value) if value else None
+    if surface is not None and (not surface.is_finite() or surface < 0):
+        raise InvalidOperation
+    return surface
+
+
+def render_etat_lieu(filters, rapport_demande=False, rapport_valide=False, bilan=None,
+                     repartition_types=None, lieux=None, lieu_surface_max=None):
+    cursor = get_db().cursor()
+    cursor.execute('''
+        SELECT id_type_lieu, libelle_type_lieu
+        FROM type_lieu
+        ORDER BY libelle_type_lieu;
+    ''')
+    type_lieus = cursor.fetchall()
+    cursor.execute('''
+        SELECT id_mission, libelle_mission
+        FROM mission
+        ORDER BY libelle_mission;
+    ''')
+    missions = cursor.fetchall()
+
+    return render_template(
+        LIEU_ETAT_PAGE,
+        type_lieus=type_lieus,
+        missions=missions,
+        filters=filters,
+        rapport_demande=rapport_demande,
+        rapport_valide=rapport_valide,
+        bilan=bilan,
+        repartition_types=repartition_types or [],
+        lieux=lieux or [],
+        lieu_surface_max=lieu_surface_max,
+    )
+
+
+@app.route(LIEU_ETAT_ROUTE, methods=['GET'])
+def etat_lieu():
+    filters = {
+        'id_type_lieu': '',
+        'nom_lieu': '',
+        'surface_min': '',
+        'surface_max': '',
+        'id_mission': '',
+    }
+    return render_etat_lieu(filters)
+
+
+@app.route(LIEU_ETAT_ROUTE, methods=['POST'])
+def valid_etat_lieu():
+    filters = {
+        'id_type_lieu': request.form.get('id_type_lieu', '').strip(),
+        'nom_lieu': request.form.get('nom_lieu', '').strip(),
+        'surface_min': request.form.get('surface_min', '').strip(),
+        'surface_max': request.form.get('surface_max', '').strip(),
+        'id_mission': request.form.get('id_mission', '').strip(),
+    }
+    erreurs = []
+    try:
+        id_type_lieu = parse_optional_id(filters['id_type_lieu'])
+        id_mission = parse_optional_id(filters['id_mission'])
+    except ValueError:
+        id_type_lieu = id_mission = None
+        erreurs.append("Le type de lieu ou la mission sélectionnée est invalide.")
+
+    try:
+        surface_min = parse_optional_surface(filters['surface_min'])
+        surface_max = parse_optional_surface(filters['surface_max'])
+    except InvalidOperation:
+        surface_min = surface_max = None
+        erreurs.append("Les superficies doivent être des nombres positifs ou nuls.")
+
+    if surface_min is not None and surface_max is not None and surface_min > surface_max:
+        erreurs.append("La surface minimale ne peut pas dépasser la surface maximale.")
+
+    if erreurs:
+        flash(' '.join(erreurs), 'alert-danger')
+        return render_etat_lieu(filters, rapport_demande=True, rapport_valide=False, bilan=None)
+
+    where_sql = '''
+        WHERE (%s IS NULL OR l.type_lieu_id = %s)
+          AND (%s = '' OR l.nom_lieu LIKE %s)
+          AND (%s IS NULL OR l.surface_m2 >= %s)
+          AND (%s IS NULL OR l.surface_m2 <= %s)
+          AND (
+              %s IS NULL OR EXISTS (
+                  SELECT 1
+                  FROM etape e
+                  WHERE (e.lieu_id = l.id_lieu OR e.lieu_1_id = l.id_lieu)
+                    AND e.mission_id = %s
+              )
+          )
+    '''
+    filtres_lieu = (
+        id_type_lieu, id_type_lieu,
+        filters['nom_lieu'], f"%{filters['nom_lieu']}%",
+        surface_min, surface_min,
+        surface_max, surface_max,
+        id_mission, id_mission,
+    )
+    mission_join = ' AND (%s IS NULL OR e.mission_id = %s)'
+    mission_params = (id_mission, id_mission)
+    cursor = get_db().cursor()
+
+    cursor.execute('''
+        SELECT COUNT(l.id_lieu) AS nombre_lieux,
+               AVG(l.surface_m2) AS surface_moyenne,
+               MAX(l.surface_m2) AS surface_max
+        FROM lieu l
+        ''' + where_sql + ';', filtres_lieu)
+    bilan = cursor.fetchone()
+
+    cursor.execute('''
+        SELECT t.libelle_type_lieu, COUNT(l.id_lieu) AS nombre_lieux
+        FROM lieu l
+        INNER JOIN type_lieu t ON t.id_type_lieu = l.type_lieu_id
+        ''' + where_sql + '''
+        GROUP BY t.id_type_lieu, t.libelle_type_lieu
+        ORDER BY t.libelle_type_lieu;
+    ''', filtres_lieu)
+    repartition_types = cursor.fetchall()
+
+    cursor.execute('''
+        SELECT l.id_lieu, l.nom_lieu, l.adresse, l.surface_m2,
+               t.libelle_type_lieu,
+               COUNT(DISTINCT e.id_etape) AS nombre_etapes
+        FROM lieu l
+        INNER JOIN type_lieu t ON t.id_type_lieu = l.type_lieu_id
+        LEFT JOIN etape e
+            ON (e.lieu_id = l.id_lieu OR e.lieu_1_id = l.id_lieu)''' +
+        mission_join + where_sql + '''
+        GROUP BY l.id_lieu, l.nom_lieu, l.adresse, l.surface_m2,
+                 t.libelle_type_lieu
+        ORDER BY l.nom_lieu;
+    ''', mission_params + filtres_lieu)
+    lieux = cursor.fetchall()
+
+    lieu_surface_max = next(
+        (lieu for lieu in lieux if lieu['surface_m2'] == bilan['surface_max']),
+        None,
+    )
+    return render_etat_lieu(
+        filters,
+        rapport_demande=True,
+        rapport_valide=True,
+        bilan=bilan,
+        repartition_types=repartition_types,
+        lieux=lieux,
+        lieu_surface_max=lieu_surface_max,
+    )
+
+
+@app.route(LIEU_ADD_ROUTE, methods=['GET'])
+def add_lieu():
+    mycursor = get_db().cursor()
+    sql = '''
+          SELECT id_type_lieu AS id, libelle_type_lieu AS libelle
+          FROM type_lieu
+          ORDER BY libelle_type_lieu;
+          '''
+    mycursor.execute(sql)
+    liste_type_lieus = mycursor.fetchall()
+    return render_template(LIEU_ADD_PAGE, type_lieus=liste_type_lieus)
+
+
+@app.route(LIEU_ADD_ROUTE, methods=['POST'])
+def valid_add_lieu():
+    nom = request.form.get('nom', '').strip()
+    adresse = request.form.get('adresse', '').strip()
+    surface_m2 = request.form.get('surface_m2', '').strip()
+    id_type_lieu = request.form.get('id_type_lieu', '')
+
+    mycursor = get_db().cursor()
+    tuple_insert = (nom, adresse, surface_m2, id_type_lieu)
+    sql = '''
+          INSERT INTO lieu (nom_lieu, adresse, surface_m2, type_lieu_id)
+          VALUES (%s, %s, %s, %s);
+          '''
+    mycursor.execute(sql, tuple_insert)
+    get_db().commit()
+    flash("Lieu ajouté avec succès.", "alert-success")
+
+    return redirect(LIEU_SHOW_ROUTE)
+
+
+@app.route(LIEU_DELETE_ROUTE)
+def delete_lieu():
+    id = request.args.get('id')
+
+    mycursor = get_db().cursor()
+    tuple_delete = (id,)
+    sql = '''
+          DELETE FROM lieu
+          WHERE id_lieu = %s;
+          '''
+    try:
+        mycursor.execute(sql, tuple_delete)
+        get_db().commit()
+    except pymysql.err.IntegrityError:
+        get_db().rollback()
+        flash(
+            "Impossible de supprimer ce lieu : il est utilisé dans une ou plusieurs étapes. "
+            "Supprimez ou modifiez d'abord les étapes associées.",
+            "alert-danger",
+        )
+        return redirect(LIEU_SHOW_ROUTE)
+
+    flash("Lieu supprimé avec succès.", "alert-warning")
+
+    return redirect(LIEU_SHOW_ROUTE)
+
+
+@app.route(LIEU_EDIT_ROUTE, methods=['GET'])
+def edit_lieu():
+    id = request.args.get('id')
+
+    mycursor = get_db().cursor()
+    tuple_edit = (id,)
+    sql = '''
+          SELECT lieu.id_lieu AS id,
+                 lieu.nom_lieu AS nom,
+                 lieu.adresse AS adresse,
+                 lieu.surface_m2 AS surface_m2,
+                 lieu.type_lieu_id AS type_lieu_id
+          FROM lieu
+          WHERE lieu.id_lieu = %s;
+          '''
+
+    mycursor.execute(sql, tuple_edit)
+    lieu = mycursor.fetchone()
+
+    sql = '''
+          SELECT id_type_lieu AS id, libelle_type_lieu AS libelle
+          FROM type_lieu
+          ORDER BY libelle_type_lieu;
+          '''
+    mycursor.execute(sql)
+    liste_type_lieus = mycursor.fetchall()
+    return render_template(LIEU_EDIT_PAGE, lieu=lieu, type_lieus=liste_type_lieus)
+
+
+@app.route(LIEU_EDIT_ROUTE, methods=['POST'])
+def valid_edit_lieu():
+    id = request.form.get('id', '')
+    nom = request.form.get('nom', '').strip()
+    adresse = request.form.get('adresse', '').strip()
+    surface_m2 = request.form.get('surface_m2', '').strip()
+    id_type_lieu = request.form.get('id_type_lieu', '')
+
+    tuple_insert = (nom, adresse, surface_m2, id_type_lieu, id)
+    mycursor = get_db().cursor()
+    sql = '''
+           UPDATE lieu
+           SET nom_lieu       = %s,
+               adresse        = %s,
+               surface_m2     = %s,
+               type_lieu_id   = %s
+           WHERE id_lieu = %s;
+           '''
+    mycursor.execute(sql, tuple_insert)
+    get_db().commit()
+    message = f"Lieu '{nom}' modifié avec succès."
+    flash(message, "alert-success")
+    return redirect(LIEU_SHOW_ROUTE)
 
 
 if __name__ == '__main__':
