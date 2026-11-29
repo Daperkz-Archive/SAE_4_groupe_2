@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier un agent</title>
+</head>
+<body>
+
+    <h1>Modifier un agent</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="{{ category }}">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form action="/agent/edit" method="POST">
+
+        <input type="hidden" name="id" value="{{ agent.id }}">
+
+        <label for="prenom">Prénom :</label>
+        <input type="text" id="prenom" name="prenom"
+               value="{{ agent.prenom }}" required>
+        <br><br>
+
+        <label for="adresse">Adresse :</label>
+        <input type="text" id="adresse" name="adresse"
+               value="{{ agent.adresse }}" required>
+        <br><br>
+
+        <label for="telephone">Téléphone :</label>
+        <input type="text" id="telephone" name="telephone"
+               value="{{ agent.telephone }}" required>
+        <br><br>
+
+        <label for="salaire">Salaire :</label>
+        <input type="number" id="salaire" name="salaire"
+               value="{{ agent.salaire }}" step="any" min="0" required>
+        <br><br>
+
+        <label for="ville_id">Ville :</label>
+        <select id="ville_id" name="ville_id" required>
+
+            {% for ville in villes %}
+                <option value="{{ ville.id }}"
+                    {% if ville.id == agent.ville_id %}selected{% endif %}>
+                    {{ ville.nom }}
+                </option>
+            {% endfor %}
+
+        </select>
+        <br><br>
+
+        <button type="submit">Modifier</button>
+
+    </form>
+
+    <a href="/agent/show">Retour à la liste</a>
+
+</body>
+</html>
