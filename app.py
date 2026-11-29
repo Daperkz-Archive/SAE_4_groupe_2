@@ -1532,17 +1532,15 @@ def show_lieu():
 
 
 def parse_optional_id(value):
-    identifier = int(value) if value else None
-    if identifier is not None and identifier <= 0:
-        raise ValueError
-    return identifier
+    return int(value) if value.isdecimal() and int(value) > 0 else None
 
 
 def parse_optional_surface(value):
-    surface = float(value) if value else None
-    if surface is not None and not 0 <= surface < float('inf'):
-        raise ValueError
-    return surface
+    return (
+        float(value)
+        if value.replace('.', '', 1).isdecimal()
+        else None
+    )
 
 
 def render_etat_lieu(
@@ -1604,20 +1602,24 @@ def valid_etat_lieu():
         'id_mission': request.form.get('id_mission', '').strip(),
     }
     erreurs = []
-    try:
-        id_type_lieu = parse_optional_id(filters['id_type_lieu'])
-        id_mission = parse_optional_id(filters['id_mission'])
-    except ValueError:
-        id_type_lieu = id_mission = None
+    id_type_lieu = parse_optional_id(filters['id_type_lieu'])
+    id_mission = parse_optional_id(filters['id_mission'])
+    if (
+        filters['id_type_lieu'] and id_type_lieu is None
+    ) or (
+        filters['id_mission'] and id_mission is None
+    ):
         erreurs.append(
             "Le type de lieu ou la mission sélectionnée est invalide."
         )
 
-    try:
-        surface_min = parse_optional_surface(filters['surface_min'])
-        surface_max = parse_optional_surface(filters['surface_max'])
-    except ValueError:
-        surface_min = surface_max = None
+    surface_min = parse_optional_surface(filters['surface_min'])
+    surface_max = parse_optional_surface(filters['surface_max'])
+    if (
+        filters['surface_min'] and surface_min is None
+    ) or (
+        filters['surface_max'] and surface_max is None
+    ):
         erreurs.append(
             "Les superficies doivent être des nombres positifs ou nuls."
         )
@@ -1703,12 +1705,10 @@ def valid_etat_lieu():
     cursor.execute(sql_lieux, mission_params + filtres_lieu)
     lieux = cursor.fetchall()
 
-    lieu_surface_max = next(
-        (
-            lieu for lieu in lieux
-            if float(lieu['surface_m2']) == float(bilan['surface_max'])
-        ),
-        None,
+    lieu_surface_max = max(
+        lieux,
+        key=lambda lieu: float(lieu['surface_m2']),
+        default=None,
     )
     return render_etat_lieu(
         filters,
@@ -1756,19 +1756,20 @@ def valid_add_lieu():
 
 @app.route(LIEU_DELETE_ROUTE)
 def delete_lieu():
-    id_lieu = request.args.get('id')
+    id = request.args.get('id')
 
     mycursor = get_db().cursor()
-    tuple_delete = (id_lieu,)
-    sql = '''
-          DELETE FROM lieu
-          WHERE id_lieu = %s;
-          '''
-    try:
-        mycursor.execute(sql, tuple_delete)
-        get_db().commit()
-    except pymysql.err.IntegrityError:
-        get_db().rollback()
+    mycursor.execute(
+        '''
+        SELECT COUNT(*) AS nombre_etapes
+        FROM etape
+        WHERE lieu_id = %s OR lieu_1_id = %s;
+        ''',
+        (id, id),
+    )
+    nombre_etapes = mycursor.fetchone()['nombre_etapes']
+
+    if nombre_etapes > 0:
         flash(
             "Impossible de supprimer ce lieu : il est utilisé dans une "
             "ou plusieurs étapes. Supprimez ou modifiez d'abord les étapes "
@@ -1777,6 +1778,14 @@ def delete_lieu():
         )
         return redirect(LIEU_SHOW_ROUTE)
 
+    tuple_delete = (id,)
+    sql = '''
+          DELETE FROM lieu
+          WHERE id_lieu = %s;
+          '''
+    mycursor.execute(sql, tuple_delete)
+    get_db().commit()
+
     flash("Lieu supprimé avec succès.", "alert-warning")
 
     return redirect(LIEU_SHOW_ROUTE)
@@ -1784,10 +1793,10 @@ def delete_lieu():
 
 @app.route(LIEU_EDIT_ROUTE, methods=['GET'])
 def edit_lieu():
-    id_lieu = request.args.get('id')
+    id = request.args.get('id')
 
     mycursor = get_db().cursor()
-    tuple_edit = (id_lieu,)
+    tuple_edit = (id,)
     sql = '''
           SELECT lieu.id_lieu AS id,
                  lieu.nom_lieu AS nom,
@@ -1817,13 +1826,13 @@ def edit_lieu():
 
 @app.route(LIEU_EDIT_ROUTE, methods=['POST'])
 def valid_edit_lieu():
-    id_lieu = request.form.get('id', '')
+    id = request.form.get('id', '')
     nom = request.form.get('nom', '').strip()
     adresse = request.form.get('adresse', '').strip()
     surface_m2 = request.form.get('surface_m2', '').strip()
     id_type_lieu = request.form.get('id_type_lieu', '')
 
-    tuple_insert = (nom, adresse, surface_m2, id_type_lieu, id_lieu)
+    tuple_insert = (nom, adresse, surface_m2, id_type_lieu, id)
     mycursor = get_db().cursor()
     sql = '''
            UPDATE lieu
