@@ -11,9 +11,9 @@ def get_db():
     if 'db' not in g:
         g.db = pymysql.connect(
             host="localhost",
-            user="aconchin",
+            user="login",
             password="secret",
-            database="BDD_aconchin",
+            database="BDD_s1_projet",
             charset='utf8mb4',
             cursorclass=pymysql.cursors.DictCursor
         )
