@@ -481,7 +481,7 @@ def agent_etat():
 
 # ==============================================================================
 #  mission - BEN AHMED Louay
-# ==============================================================================
+# =================resultat=============================================================
 
 
 @app.route('/mission/show', methods=["GET"])
@@ -902,7 +902,7 @@ def select_etape_rapport(filters):
     params = (
         filters['mission_id'], filters['mission_id'],
         filters['date_debut'], filters['date_debut'],
-        filters['dateFin'], filters['dateFin'],
+        filters['date_fin'], filters['date_fin'],
         filters['transport_id'], filters['transport_id'],
         filters['lieu_id'], filters['lieu_id'],
         filters['lieu_1_id'], filters['lieu_1_id']
@@ -942,10 +942,10 @@ def select_etape_rapport(filters):
 
     sql = '''
         SELECT
-            COALESCE(SUM(etape.distance_km), 0) AS distance_totale,
+            IFNULL(SUM(etape.distance_km), 0) AS distance_totale,
             COUNT(etape.id_etape) AS nombre_etapes,
             AVG(etape.distance_km) AS distance_moyenne,
-            COALESCE(
+            IFNULL(
                 SUM(TIMESTAMPDIFF(SECOND, etape.date_debut, etape.date_fin)),
                 0
             ) AS duree_totale_secondes
@@ -1274,10 +1274,10 @@ def valid_add_lieu():
 
 @app.route(LIEU_DELETE_ROUTE)
 def delete_lieu():
-    id = request.args.get('id')
+    id_lieu = request.args.get('id')
 
     mycursor = get_db().cursor()
-    tuple_delete = (id,)
+    tuple_delete = (id_lieu,)
     sql = '''
           DELETE FROM lieu
           WHERE id_lieu = %s;
@@ -1302,10 +1302,10 @@ def delete_lieu():
 
 @app.route(LIEU_EDIT_ROUTE, methods=['GET'])
 def edit_lieu():
-    id = request.args.get('id')
+    id_lieu = request.args.get('id')
 
     mycursor = get_db().cursor()
-    tuple_edit = (id,)
+    tuple_edit = (id_lieu,)
     sql = '''
           SELECT lieu.id_lieu AS id,
                  lieu.nom_lieu AS nom,
@@ -1335,13 +1335,13 @@ def edit_lieu():
 
 @app.route(LIEU_EDIT_ROUTE, methods=['POST'])
 def valid_edit_lieu():
-    id = request.form.get('id', '')
+    id_lieu = request.form.get('id', '')
     nom = request.form.get('nom', '').strip()
     adresse = request.form.get('adresse', '').strip()
     surface_m2 = request.form.get('surface_m2', '').strip()
     id_type_lieu = request.form.get('id_type_lieu', '')
 
-    tuple_insert = (nom, adresse, surface_m2, id_type_lieu, id)
+    tuple_insert = (nom, adresse, surface_m2, id_type_lieu, id_lieu)
     mycursor = get_db().cursor()
     sql = '''
            UPDATE lieu
