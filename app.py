@@ -1053,6 +1053,12 @@ def valid_add_etape():
     lieu_arriver_id: str | None = request.form.get('lieu_arriver_id')
     mission_id: str | None = request.form.get('mission_id')
 
+    if date_debut and date_fin and date_fin < date_debut:
+        message = "La date de début doit être égale ou antérieur à la date de fin."
+        print(message)
+        flash(message, "alert-warning")
+        return redirect(ETAPE_ADD_ROUTE)
+
     if (num_ordre is not None and num_ordre.isnumeric()
             and int(num_ordre) < 1):
         message = "veuillez entrez une valeur supérieur à 1 pour num_ordre."
@@ -1223,6 +1229,12 @@ def valid_edit_etape():
         message = f"etape_id({etape_id}) n'est pas un entier"
         print(message)
         flash(message, 'alert-error')
+        return redirect(ETAPE_SHOW_ROUTE)
+
+    if date_debut and date_fin and date_fin < date_debut:
+        message = "La date de début doit être égale ou antérieur à la date de fin."
+        print(message)
+        flash(message, "alert-warning")
         return redirect(ETAPE_SHOW_ROUTE)
 
     mycursor = get_db().cursor()
