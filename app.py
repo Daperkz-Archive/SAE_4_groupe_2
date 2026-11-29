@@ -1384,7 +1384,8 @@ def select_etape_rapport(filters):
             lieu_depart.nom_lieu AS nom_lieu_depart,
             etape.lieu_1_id,
             lieu_arrivee.nom_lieu  AS nom_lieu_arrivee,
-            etape.mission_id
+            etape.mission_id,
+            mission.libelle_mission
         FROM etape
         INNER JOIN transport
             ON transport.id_transport = etape.transport_id
@@ -1392,6 +1393,8 @@ def select_etape_rapport(filters):
             ON lieu_depart.id_lieu = etape.lieu_id
         INNER JOIN lieu AS lieu_arrivee
             ON lieu_arrivee.id_lieu = etape.lieu_1_id
+        INNER JOIN mission
+            ON mission.id_mission = etape.mission_id
         WHERE (%s = '' OR etape.mission_id = %s)
             AND (%s = '' OR DATE(etape.date_debut) >= NULLIF(%s, ''))
             AND (%s = '' OR DATE(etape.date_fin) <= NULLIF(%s, ''))
