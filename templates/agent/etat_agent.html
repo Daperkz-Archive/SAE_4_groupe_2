@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>État des agents</title>
+</head>
+<body>
+
+    <h1>État des agents</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="{{ category }}">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <h2>Filtres</h2>
+
+    <form action="/agent/etat" method="GET">
+
+        <label for="ville_id">Ville :</label>
+        <select id="ville_id" name="ville_id">
+            <option value="">Toutes les villes</option>
+
+            {% for ville in villes %}
+                <option value="{{ ville.id }}"
+                    {% if ville_id|string == ville.id|string %}selected{% endif %}>
+                    {{ ville.nom }}
+                </option>
+            {% endfor %}
+        </select>
+        <br><br>
+
+        <label for="agent_id">Agent :</label>
+        <select id="agent_id" name="agent_id">
+            <option value="">Tous les agents</option>
+
+            {% for agent in agents %}
+                <option value="{{ agent.id }}"
+                    {% if agent_id|string == agent.id|string %}selected{% endif %}>
+                    {{ agent.prenom }}
+                </option>
+            {% endfor %}
+        </select>
+        <br><br>
+
+        <label for="salaire_min">Salaire minimum :</label>
+        <input type="number" id="salaire_min" name="salaire_min"
+               value="{{ salaire_min or '' }}" step="any">
+        <br><br>
+
+        <label for="salaire_max">Salaire maximum :</label>
+        <input type="number" id="salaire_max" name="salaire_max"
+               value="{{ salaire_max or '' }}" step="any">
+        <br><br>
+
+        <button type="submit">Filtrer</button>
+
+    </form>
+
+    <h2>Liste des agents</h2>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Prénom</th>
+                <th>Adresse</th>
+                <th>Téléphone</th>
+                <th>Salaire</th>
+                <th>Ville</th>
+                <th>Nombre de missions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for agent in liste_agents %}
+                <tr>
+                    <td>{{ agent.id }}</td>
+                    <td>{{ agent.prenom }}</td>
+                    <td>{{ agent.adresse }}</td>
+                    <td>{{ agent.telephone }}</td>
+                    <td>{{ agent.salaire }}</td>
+                    <td>{{ agent.ville }}</td>
+                    <td>{{ agent.nbr_missions }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Statistiques</h2>
+
+    <p>Nombre total d'agents : {{ total_agents }}</p>
+
+    <p>Salaire moyen : {{ moyenne_salaire }}</p>
+
+    <h3>Nombre d'agents par ville</h3>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Ville</th>
+                <th>Nombre d'agents</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for resultat in agents_par_ville %}
+                <tr>
+                    <td>{{ resultat.ville }}</td>
+                    <td>{{ resultat.nombre_agents }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h3>Liste des missions</h3>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID Mission</th>
+                <th>Libellé Mission</th>
+                <th>ID Agent</th>
+                <th>Prénom Agent</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for mission in liste_missions %}
+                <tr>
+                    <td>{{ mission.id_mission }}</td>
+                    <td>{{ mission.libelle_mission }}</td>
+                    <td>{{ mission.agent_id }}</td>
+                    <td>{{ mission.prenom_agent }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <br>
+
+    <a href="/agent/show">Retour à la liste des agents</a>
+
+</body>
+</html>
