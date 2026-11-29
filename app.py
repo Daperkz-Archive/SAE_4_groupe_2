@@ -1044,14 +1044,14 @@ def valid_add_etape():
     """
     validation (soumission) du formulaire pour ajouter une etape
     """
-    num_ordre: str | None = request.form.get('num_ordre') or None
-    distance_km: str | None = request.form.get('distance_km') or None
-    transport_id: str | None = request.form.get('transport_id')
-    date_debut: str | None = request.form.get('date_debut') or None
-    lieu_depart_id: str | None = request.form.get('lieu_depart_id')
-    date_fin: str | None = request.form.get('date_fin') or None
-    lieu_arriver_id: str | None = request.form.get('lieu_arriver_id')
-    mission_id: str | None = request.form.get('mission_id')
+    num_ordre = request.form.get('num_ordre') or None
+    distance_km = request.form.get('distance_km') or None
+    transport_id = request.form.get('transport_id')
+    date_debut = request.form.get('date_debut') or None
+    lieu_depart_id = request.form.get('lieu_depart_id')
+    date_fin = request.form.get('date_fin') or None
+    lieu_arriver_id = request.form.get('lieu_arriver_id')
+    mission_id = request.form.get('mission_id')
 
     if date_debut and date_fin and date_fin < date_debut:
         message = (
@@ -1125,7 +1125,7 @@ def valid_add_etape():
     mycursor.execute(sql, args)
     get_db().commit()
 
-    message: str = (
+    message = (
         f"Ajout d'une étape n°: {num_ordre} "
         f"- distance en km: {distance_km} - id de transport: {transport_id} "
         f"- date de début: {date_debut} "
@@ -1144,7 +1144,6 @@ def edit_etape():
     affiche le formulaire pour modifier un type de vetement
     """
     etape_id = request.args.get('id')
-    message: str
 
     if etape_id is None or not etape_id.isnumeric():
         message = f"etape_id({etape_id}) n'est pas un entier"
@@ -1217,15 +1216,15 @@ def valid_edit_etape():
     """
     validation (soumission) du formulaire pour modifier une etape
     """
-    etape_id: str | None = request.form.get('id')
-    num_ordre: str | None = request.form.get('num_ordre') or None
-    distance_km: str | None = request.form.get('distance_km') or None
-    transport_id: str | None = request.form.get('transport_id')
-    date_debut: str | None = request.form.get('date_debut') or None
-    lieu_depart_id: str | None = request.form.get('lieu_depart_id')
-    date_fin: str | None = request.form.get('date_fin') or None
-    lieu_arriver_id: str | None = request.form.get('lieu_arriver_id')
-    mission_id: str | None = request.form.get('mission_id')
+    etape_id = request.form.get('id')
+    num_ordre = request.form.get('num_ordre') or None
+    distance_km = request.form.get('distance_km') or None
+    transport_id = request.form.get('transport_id')
+    date_debut = request.form.get('date_debut') or None
+    lieu_depart_id = request.form.get('lieu_depart_id')
+    date_fin = request.form.get('date_fin') or None
+    lieu_arriver_id = request.form.get('lieu_arriver_id')
+    mission_id = request.form.get('mission_id')
 
     if etape_id is None or not etape_id.isnumeric():
         message = f"etape_id({etape_id}) n'est pas un entier"
@@ -1290,7 +1289,7 @@ def valid_edit_etape():
     mycursor.execute(sql, args)
     get_db().commit()
 
-    message: str = (
+    message = (
         f"modification de l'étape d'id: {etape_id} - n°: {num_ordre} "
         f"- distance en km: {distance_km} - id de transport: {transport_id} "
         f"- date de début: {date_debut} "
@@ -1355,7 +1354,7 @@ def select_etape_options():
 
 
 @app.route(ETAPE_ETAT_ROUTE, methods=["GET"])
-def etat_etape() -> str:
+def etat_etape():
     missions, transports, lieux = select_etape_options()
     filters = {
         'mission_id': '',
