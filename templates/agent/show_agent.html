@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des agents</title>
+</head>
+<body>
+
+    <h1>Liste des agents</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="{{ category }}">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <a href="/agent/add">Ajouter un agent</a>
+    <a href="/agent/etat">État des agents</a>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Prénom</th>
+                <th>Adresse</th>
+                <th>Téléphone</th>
+                <th>Salaire</th>
+                <th>Ville</th>
+                <th>Nombre de missions</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for agent in agents %}
+                <tr>
+                    <td>{{ agent.id }}</td>
+                    <td>{{ agent.prenom }}</td>
+                    <td>{{ agent.adresse }}</td>
+                    <td>{{ agent.telephone }}</td>
+                    <td>{{ agent.salaire }}</td>
+                    <td>{{ agent.ville }}</td>
+                    <td>{{ agent.nbr_missions }}</td>
+                    <td>
+                        <a href="/agent/edit?id={{ agent.id }}">
+                            Modifier
+                        </a>
+
+                        <a href="/agent/delete?id={{ agent.id }}">
+                            Supprimer
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>
