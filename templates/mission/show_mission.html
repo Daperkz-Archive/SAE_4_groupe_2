@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    <title>gestion des missions</title>
+{% endblock %}
+
+{% block body %}
+    <h1>listes des missions</h1>
+
+    <a href="/mission/add" class="btn btn-primary">ajouter une mission</a>
+    <a href="/mission/etat" class="btn btn-outline-primary">bilan des missions</a>
+    <br>
+    {% if missions | length >= 1 %}
+        <table class="table table-hover">
+            <thead class="thead-dark">
+                <tr>
+                    <th>libellé</th>
+                    <th>(id)</th>
+                    <th>agent (id)</th>
+                    <th>nombre d'étapes</th>
+                    <th>étapes liées</th>
+                    <th>taux d'émission / kg</th>
+                    <th>date de début</th>
+                    <th>date de fin</th>
+                    <th>actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mission in missions %}
+                    <tr>
+                        <td>{{ mission.libelleMission }}</td>
+                        <td>{{ mission.id }}</td>
+                        <td class="col-foreign-key">{{ mission.nomAgent }} {{ mission.prenomAgent }} ({{ mission.agent_id }})</td>
+                        <td>{{ mission.nbrEtape }}</td>
+                        <td class="col-foreign-key">{{ mission.nbrEtapesLiees }}</td>
+                        <td>{{ mission.tauxEmission }}</td>
+                        <td>{{ mission.dateDebut }}</td>
+                        <td>{{ mission.dateFin }}</td>
+                        <td>
+                            <a href="/mission/edit?id={{ mission.id }}" class="btn btn-warning">editer</a>&nbsp;
+                            <a href="/mission/delete?id={{ mission.id }}" class="btn btn-danger">supprimer</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <h2> Il n'y a aucune mission </h2>
+    {% endif %}
+{% endblock %}

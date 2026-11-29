@@ -476,17 +476,480 @@ def agent_etat():
         salaire_max=salaire_max
     )
 
-
-
-
 # ==============================================================================
 #  mission - BEN AHMED Louay
 # =================resultat=============================================================
 
 
-@app.route('/mission/show', methods=["GET"])
-def mission_show():
-    return render_template('mission/show_mission.html')
+MISSION_SHOW_ROUTE = '/mission/show'
+MISSION_SHOW_PAGE = 'mission/show_mission.html'
+MISSION_ADD_ROUTE = '/mission/add'
+MISSION_ADD_PAGE = 'mission/add_mission.html'
+MISSION_EDIT_ROUTE = '/mission/edit'
+MISSION_EDIT_PAGE = 'mission/edit_mission.html'
+MISSION_DELETE_ROUTE = '/mission/delete'
+MISSION_DELETE_PAGE = 'mission/delete_mission.html'
+MISSION_ETAT_ROUTE = '/mission/etat'
+MISSION_ETAT_PAGE = 'mission/etat_mission.html'
+
+
+@app.route(MISSION_SHOW_ROUTE, methods=["GET"])
+def show_mission():
+    mycursor = get_db().cursor()
+    sql = '''
+        SELECT
+            mission.id_mission          AS id,
+            mission.libelle_mission     AS libelleMission,
+            mission.nbr_etape           AS nbrEtape,
+            mission.taux_emission       AS tauxEmission,
+            mission.date_debut          AS dateDebut,
+            mission.date_fin            AS dateFin,
+            mission.agent_id            AS agent_id,
+            agent.nom_agent             AS nomAgent,
+            agent.prenom_agent          AS prenomAgent,
+            COUNT(etape.id_etape)       AS nbrEtapesLiees
+        FROM mission
+        INNER JOIN agent ON
+            agent.id_agent = mission.agent_id
+        LEFT JOIN etape ON
+            etape.mission_id = mission.id_mission
+        GROUP BY
+            mission.id_mission,
+            mission.libelle_mission,
+            mission.nbr_etape,
+            mission.taux_emission,
+            mission.date_debut,
+            mission.date_fin,
+            mission.agent_id,
+            agent.nom_agent,
+            agent.prenom_agent
+        ORDER BY mission.libelle_mission;
+    '''
+    mycursor.execute(sql)
+    liste_missions = mycursor.fetchall()
+    return render_template(MISSION_SHOW_PAGE, missions=liste_missions)
+
+
+@app.route(MISSION_ADD_ROUTE, methods=["GET"])
+def add_mission():
+    mycursor = get_db().cursor()
+    sql = '''
+        SELECT
+            id_agent        AS id,
+            nom_agent       AS nom,
+            prenom_agent    AS prenom
+        FROM agent
+        ORDER BY nom_agent;
+    '''
+    mycursor.execute(sql)
+    agents = mycursor.fetchall()
+    return render_template(MISSION_ADD_PAGE, agents=agents)
+
+
+@app.route(MISSION_ADD_ROUTE, methods=["POST"])
+def valid_add_mission():
+    libelle_mission = request.form.get('libelleMission')
+    nbr_etape = request.form.get('nbrEtape') or None
+    taux_emission = request.form.get('tauxEmission') or None
+    date_debut = request.form.get('dateDebut') or None
+    date_fin = request.form.get('dateFin') or None
+    agent_id = request.form.get('agent_id')
+
+    mycursor = get_db().cursor()
+    sql = '''
+        INSERT INTO mission(
+            id_mission,
+            libelle_mission,
+            nbr_etape,
+            taux_emission,
+            date_debut,
+            date_fin,
+            agent_id
+        ) VALUES
+            (NULL, %s, %s, %s, %s, %s, %s);
+    '''
+    args = (
+        libelle_mission,
+        nbr_etape,
+        taux_emission,
+        date_debut,
+        date_fin,
+        agent_id
+    )
+    mycursor.execute(sql, args)
+    get_db().commit()
+
+    message = (
+        f"Ajout d'une mission - libellé: {libelle_mission} "
+        f"- nombre d'étapes: {nbr_etape} "
+        f"- taux d'émission: {taux_emission} "
+        f"- date de début: {date_debut} - date de fin: {date_fin} "
+        f"- id de l'agent: {agent_id}"
+    )
+    print(message)
+    flash(message, 'alert-success')
+    return redirect(MISSION_SHOW_ROUTE)
+
+
+@app.route(MISSION_EDIT_ROUTE, methods=["GET"])
+def edit_mission():
+    mission_id = request.args.get('id')
+
+    mycursor = get_db().cursor()
+    sql = '''
+        SELECT
+            id_mission          AS id,
+            libelle_mission     AS libelleMission,
+            nbr_etape           AS nbrEtape,
+            taux_emission       AS tauxEmission,
+            date_debut          AS dateDebut,
+            date_fin            AS dateFin,
+            agent_id            AS agent_id
+        FROM mission
+        WHERE id_mission = %s;
+    '''
+    args = (mission_id,)
+    mycursor.execute(sql, args)
+    mission = mycursor.fetchone()
+
+    sql = '''
+        SELECT
+            id_agent        AS id,
+            nom_agent       AS nom,
+            prenom_agent    AS prenom
+        FROM agent
+        ORDER BY nom_agent;
+    '''
+    mycursor.execute(sql)
+    agents = mycursor.fetchall()
+
+    return render_template(
+        MISSION_EDIT_PAGE,
+        mission=mission,
+        agents=agents
+    )
+
+
+@app.route(MISSION_EDIT_ROUTE, methods=["POST"])
+def valid_edit_mission():
+    mission_id = request.form.get('id')
+    libelle_mission = request.form.get('libelleMission')
+    nbr_etape = request.form.get('nbrEtape') or None
+    taux_emission = request.form.get('tauxEmission') or None
+    date_debut = request.form.get('dateDebut') or None
+    date_fin = request.form.get('dateFin') or None
+    agent_id = request.form.get('agent_id')
+
+    mycursor = get_db().cursor()
+    sql = '''
+        UPDATE mission SET
+            libelle_mission = %s,
+            nbr_etape = %s,
+            taux_emission = %s,
+            date_debut = %s,
+            date_fin = %s,
+            agent_id = %s
+        WHERE id_mission = %s;
+    '''
+    args = (
+        libelle_mission,
+        nbr_etape,
+        taux_emission,
+        date_debut,
+        date_fin,
+        agent_id,
+        mission_id
+    )
+    mycursor.execute(sql, args)
+    get_db().commit()
+
+    message = (
+        f"Modification de la mission d'id: {mission_id} "
+        f"- libellé: {libelle_mission} "
+        f"- nombre d'étapes: {nbr_etape} "
+        f"- taux d'émission: {taux_emission} "
+        f"- date de début: {date_debut} - date de fin: {date_fin} "
+        f"- id de l'agent: {agent_id}"
+    )
+    print(message)
+    flash(message, 'alert-success')
+    return redirect(MISSION_SHOW_ROUTE)
+
+
+@app.route(MISSION_DELETE_ROUTE, methods=["GET"])
+def delete_mission():
+    mission_id = request.args.get('id')
+    etape_id = request.args.get('id_etape')
+
+    mycursor = get_db().cursor()
+
+    if etape_id is not None:
+        sql = '''
+            DELETE FROM etape
+            WHERE id_etape = %s;
+        '''
+        args = (etape_id,)
+        mycursor.execute(sql, args)
+        get_db().commit()
+        message = f"Suppression de l'étape d'id: {etape_id}"
+        print(message)
+        flash(message, 'alert-warning')
+
+    sql = '''
+        SELECT
+            id_mission          AS id,
+            libelle_mission     AS libelleMission
+        FROM mission
+        WHERE id_mission = %s;
+    '''
+    args = (mission_id,)
+    mycursor.execute(sql, args)
+    mission = mycursor.fetchone()
+
+    sql = '''
+        SELECT
+            id_etape        AS id,
+            num_ordre       AS numOrdre,
+            distance_km     AS distanceKm,
+            date_debut      AS dateDebut
+        FROM etape
+        WHERE mission_id = %s
+        ORDER BY num_ordre;
+    '''
+    mycursor.execute(sql, args)
+    etapes = mycursor.fetchall()
+
+    if len(etapes) > 0:
+        return render_template(
+            MISSION_DELETE_PAGE,
+            mission=mission,
+            etapes=etapes
+        )
+
+    sql = '''
+        DELETE FROM mission
+        WHERE id_mission = %s;
+    '''
+    mycursor.execute(sql, args)
+    get_db().commit()
+
+    message = (
+        f"Suppression de la mission d'id: {mission_id} "
+        f"- libellé: {mission['libelleMission']}"
+    )
+    print(message)
+    flash(message, 'alert-warning')
+    return redirect(MISSION_SHOW_ROUTE)
+
+
+@app.route(MISSION_ETAT_ROUTE, methods=["GET"])
+def etat_mission():
+    mycursor = get_db().cursor()
+    sql = '''
+        SELECT
+            id_agent        AS id,
+            nom_agent       AS nom,
+            prenom_agent    AS prenom
+        FROM agent
+        ORDER BY nom_agent;
+    '''
+    mycursor.execute(sql)
+    agents = mycursor.fetchall()
+
+    sql = '''
+        SELECT
+            COUNT(mission.id_mission)   AS nbrMissions,
+            SUM(mission.nbr_etape)      AS nbrEtapeTotal,
+            SUM(mission.taux_emission)  AS tauxEmissionTotal,
+            AVG(mission.taux_emission)  AS tauxEmissionMoyen
+        FROM mission;
+    '''
+    mycursor.execute(sql)
+    bilan = mycursor.fetchone()
+
+    sql = '''
+        SELECT
+            mission.id_mission                      AS id,
+            mission.libelle_mission                 AS libelleMission,
+            mission.nbr_etape                       AS nbrEtape,
+            mission.taux_emission                   AS tauxEmission,
+            mission.date_debut                      AS dateDebut,
+            mission.date_fin                        AS dateFin,
+            mission.date_fin - mission.date_debut   AS duree,
+            mission.agent_id                        AS agent_id,
+            agent.nom_agent                         AS nomAgent,
+            agent.prenom_agent                      AS prenomAgent,
+            COUNT(etape.id_etape)                   AS nbrEtapesLiees
+        FROM mission
+        INNER JOIN agent ON
+            agent.id_agent = mission.agent_id
+        LEFT JOIN etape ON
+            etape.mission_id = mission.id_mission
+        GROUP BY
+            mission.id_mission,
+            mission.libelle_mission,
+            mission.nbr_etape,
+            mission.taux_emission,
+            mission.date_debut,
+            mission.date_fin,
+            mission.agent_id,
+            agent.nom_agent,
+            agent.prenom_agent
+        ORDER BY mission.date_debut;
+    '''
+    mycursor.execute(sql)
+    missions = mycursor.fetchall()
+
+    return render_template(
+        MISSION_ETAT_PAGE,
+        agents=agents,
+        missions=missions,
+        bilan=bilan
+    )
+
+
+@app.route(MISSION_ETAT_ROUTE, methods=["POST"])
+def valid_etat_mission():
+    agent_id = request.form.get('agent_id')
+    date_debut = request.form.get('dateDebut')
+    date_fin = request.form.get('dateFin')
+
+    mycursor = get_db().cursor()
+    sql = '''
+        SELECT
+            id_agent        AS id,
+            nom_agent       AS nom,
+            prenom_agent    AS prenom
+        FROM agent
+        ORDER BY nom_agent;
+    '''
+    mycursor.execute(sql)
+    agents = mycursor.fetchall()
+
+    if date_debut or date_fin:
+        if date_debut and date_fin and date_debut <= date_fin:
+            message = (
+                f"filtre sur l'agent : {agent_id} "
+                f"entre le {date_debut} et le {date_fin}"
+            )
+            print(message)
+            flash(message, 'alert-success')
+            sql_bilan = '''
+                SELECT
+                    COUNT(mission.id_mission)   AS nbrMissions,
+                    SUM(mission.nbr_etape)      AS nbrEtapeTotal,
+                    SUM(mission.taux_emission)  AS tauxEmissionTotal,
+                    AVG(mission.taux_emission)  AS tauxEmissionMoyen
+                FROM mission
+                WHERE mission.agent_id = %s
+                    AND mission.date_debut >= %s
+                    AND mission.date_fin <= %s;
+            '''
+            sql_missions = '''
+                SELECT
+                    mission.id_mission                      AS id,
+                    mission.libelle_mission                 AS libelleMission,
+                    mission.nbr_etape                       AS nbrEtape,
+                    mission.taux_emission                   AS tauxEmission,
+                    mission.date_debut                      AS dateDebut,
+                    mission.date_fin                        AS dateFin,
+                    mission.date_fin - mission.date_debut   AS duree,
+                    mission.agent_id                        AS agent_id,
+                    agent.nom_agent                         AS nomAgent,
+                    agent.prenom_agent                      AS prenomAgent,
+                    COUNT(etape.id_etape)                   AS nbrEtapesLiees
+                FROM mission
+                INNER JOIN agent ON
+                    agent.id_agent = mission.agent_id
+                LEFT JOIN etape ON
+                    etape.mission_id = mission.id_mission
+                WHERE mission.agent_id = %s
+                    AND mission.date_debut >= %s
+                    AND mission.date_fin <= %s
+                GROUP BY
+                    mission.id_mission,
+                    mission.libelle_mission,
+                    mission.nbr_etape,
+                    mission.taux_emission,
+                    mission.date_debut,
+                    mission.date_fin,
+                    mission.agent_id,
+                    agent.nom_agent,
+                    agent.prenom_agent
+                ORDER BY mission.date_debut;
+            '''
+            args = (agent_id, date_debut, date_fin)
+            mycursor.execute(sql_bilan, args)
+            bilan = mycursor.fetchone()
+            mycursor.execute(sql_missions, args)
+            missions = mycursor.fetchall()
+        else:
+            message = (
+                "Veuillez saisir une date de début "
+                "inférieure ou égale à la date de fin"
+            )
+            print(message)
+            flash(message, 'alert-warning')
+            return redirect(MISSION_ETAT_ROUTE)
+    else:
+        message = f"filtre sur l'agent : {agent_id}"
+        print(message)
+        flash(message, 'alert-success')
+        sql_bilan = '''
+            SELECT
+                COUNT(mission.id_mission)   AS nbrMissions,
+                SUM(mission.nbr_etape)      AS nbrEtapeTotal,
+                SUM(mission.taux_emission)  AS tauxEmissionTotal,
+                AVG(mission.taux_emission)  AS tauxEmissionMoyen
+            FROM mission
+            WHERE mission.agent_id = %s;
+        '''
+        sql_missions = '''
+            SELECT
+                mission.id_mission                      AS id,
+                mission.libelle_mission                 AS libelleMission,
+                mission.nbr_etape                       AS nbrEtape,
+                mission.taux_emission                   AS tauxEmission,
+                mission.date_debut                      AS dateDebut,
+                mission.date_fin                        AS dateFin,
+                mission.date_fin - mission.date_debut   AS duree,
+                mission.agent_id                        AS agent_id,
+                agent.nom_agent                         AS nomAgent,
+                agent.prenom_agent                      AS prenomAgent,
+                COUNT(etape.id_etape)                   AS nbrEtapesLiees
+            FROM mission
+            INNER JOIN agent ON
+                agent.id_agent = mission.agent_id
+            LEFT JOIN etape ON
+                etape.mission_id = mission.id_mission
+            WHERE mission.agent_id = %s
+            GROUP BY
+                mission.id_mission,
+                mission.libelle_mission,
+                mission.nbr_etape,
+                mission.taux_emission,
+                mission.date_debut,
+                mission.date_fin,
+                mission.agent_id,
+                agent.nom_agent,
+                agent.prenom_agent
+            ORDER BY mission.date_debut;
+        '''
+        args = (agent_id,)
+        mycursor.execute(sql_bilan, args)
+        bilan = mycursor.fetchone()
+        mycursor.execute(sql_missions, args)
+        missions = mycursor.fetchall()
+
+    return render_template(
+        MISSION_ETAT_PAGE,
+        agents=agents,
+        missions=missions,
+        bilan=bilan,
+        agent_id=int(agent_id),
+        dateDebut=date_debut,
+        dateFin=date_fin
+    )
 
 # ==============================================================================
 #  etape - CONCHIN August

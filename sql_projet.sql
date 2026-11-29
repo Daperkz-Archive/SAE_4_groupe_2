@@ -30,9 +30,10 @@ CREATE TABLE agent (
 CREATE TABLE mission (
     id_mission INT AUTO_INCREMENT,
     libelle_mission VARCHAR(50) NOT NULL,
-    date_debut DATE NOT NULL,
-    date_fin DATE NOT NULL,
-    taux_emission DECIMAL(10,4) NOT NULL,
+    nbr_etape INT,
+    date_debut DATE,
+    date_fin DATE,
+    taux_emission DECIMAL(10,4),
     agent_id INT NOT NULL,
     PRIMARY KEY (id_mission),
     CONSTRAINT fk_agent_mission
@@ -141,17 +142,17 @@ INSERT INTO lieu (id_lieu, nom_lieu, adresse, surface_m2, type_lieu_id) VALUES
     (NULL, 'Ecole Normale Superieure de Lyon', '15 Parvis Rene Descartes, 69007 Lyon', 35000.00, 3);
 
 
-INSERT INTO mission (id_mission, libelle_mission, date_debut, date_fin, taux_emission, agent_id) VALUES
-    (NULL, 'Conference informatique', '2026-01-15', '2026-01-17', 4.6500, 1),
-    (NULL, 'Reunion laboratoire', '2026-02-03', '2026-02-04', 86.4000, 2),
-    (NULL, 'Formation scientifique', '2026-02-12', '2026-02-14', 2.4000, 3),
-    (NULL, 'Colloque environnement', '2026-03-05', '2026-03-07', 346.8000, 4),
-    (NULL, 'Seminaire informatique', '2026-03-18', '2026-03-20', 3.8500, 5),
-    (NULL, 'Visite partenaire', '2026-04-08', '2026-04-09', 159.0300, 6),
-    (NULL, 'Conference recherche', '2026-04-21', '2026-04-23', 78.4000, 7),
-    (NULL, 'Formation professionnelle', '2026-05-11', '2026-05-13', 474.3000, 8),
-    (NULL, 'Reunion scientifique', '2026-05-25', '2026-05-26', 3.0000, 9),
-    (NULL, 'Projet collaboratif', '2026-06-02', '2026-06-05', 7.7500, 10);
+INSERT INTO mission (id_mission, libelle_mission, nbr_etape, date_debut, date_fin, taux_emission, agent_id) VALUES
+    (NULL, 'Conference informatique', 2, '2026-01-15', '2026-01-17', 4.6500, 1),
+    (NULL, 'Reunion laboratoire', 2, '2026-02-03', '2026-02-04', 86.4000, 2),
+    (NULL, 'Formation scientifique', 2, '2026-02-12', '2026-02-14', 2.4000, 3),
+    (NULL, 'Colloque environnement', 2, '2026-03-05', '2026-03-07', 346.8000, 4),
+    (NULL, 'Seminaire informatique', 2, '2026-03-18', '2026-03-20', 3.8500, 5),
+    (NULL, 'Visite partenaire', 2, '2026-04-08', '2026-04-09', 159.0300, 6),
+    (NULL, 'Conference recherche', 2, '2026-04-21', '2026-04-23', 78.4000, 7),
+    (NULL, 'Formation professionnelle', 2, '2026-05-11', '2026-05-13', 474.3000, 8),
+    (NULL, 'Reunion scientifique', 2, '2026-05-25', '2026-05-26', 3.0000, 9),
+    (NULL, 'Projet collaboratif', 2, '2026-06-02', '2026-06-05', 7.7500, 10);
 
 
 

@@ -1,0 +1,78 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    <title>Modifier une mission</title>
+{% endblock %}
+
+{% block body %}
+    <table class="table table-hover">
+        <thead class="thead-dark">
+            <tr>
+                <th>libellé</th>
+                <th>id</th>
+                <th>agent</th>
+                <th>nombre d'étapes</th>
+                <th>taux d'émission / kg</th>
+                <th>date de début</th>
+                <th>date de fin</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ mission.libelleMission }}</td>
+                <td>{{ mission.id }}</td>
+                <td class="col-foreign-key">{{ mission.agent_id }}</td>
+                <td>{{ mission.nbrEtape }}</td>
+                <td>{{ mission.tauxEmission }}</td>
+                <td>{{ mission.dateDebut }}</td>
+                <td>{{ mission.dateFin }}</td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="container py-4">
+        <h1 class="mb-4">Formulaire Mission</h1>
+
+        <form action="/mission/edit" method="post">
+            <input type="hidden" name="id" value="{{ mission.id }}">
+
+            <div class="mb-3">
+                <label for="libelleMission" class="form-label">Libellé</label>
+                <input type="text" class="form-control" id="libelleMission" name="libelleMission" value="{{ mission.libelleMission }}" placeholder="Saisir le libellé de la mission" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="nbrEtape" class="form-label">Nombre d'étapes</label>
+                <input type="number" class="form-control" id="nbrEtape" name="nbrEtape" min="0" value="{% if mission.nbrEtape != None %}{{ mission.nbrEtape }}{% endif %}" placeholder="Saisir le nombre d'étapes de la mission">
+            </div>
+
+            <div class="mb-3">
+                <label for="tauxEmission" class="form-label">Taux d'émission / kg</label>
+                <input type="number" class="form-control" id="tauxEmission" name="tauxEmission" min="0" step="0.0001" value="{% if mission.tauxEmission != None %}{{ mission.tauxEmission }}{% endif %}" placeholder="Saisir le taux d'émission en kg">
+            </div>
+
+            <div class="mb-3">
+                <label for="dateDebut" class="form-label">Date de début</label>
+                <input type="date" class="form-control" id="dateDebut" name="dateDebut" value="{% if mission.dateDebut %}{{ mission.dateDebut }}{% endif %}">
+            </div>
+
+            <div class="mb-3">
+                <label for="dateFin" class="form-label">Date de fin</label>
+                <input type="date" class="form-control" id="dateFin" name="dateFin" value="{% if mission.dateFin %}{{ mission.dateFin }}{% endif %}">
+            </div>
+
+            <div class="mb-3">
+                <label for="agent_id" class="form-label">Agent</label>
+                <select class="form-control" id="agent_id" name="agent_id" required>
+                    <option value="">Sélectionner l'agent de la mission</option>
+                    {% for agent in agents %}
+                        <option value="{{ agent.id }}" {% if agent.id == mission.agent_id %}selected{% endif %}>
+                            {{ agent.nom }} {{ agent.prenom }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-success">Enregistrer</button>
+        </form>
+    </div>
+{% endblock %}

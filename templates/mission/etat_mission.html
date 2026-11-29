@@ -1,0 +1,85 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    <title>bilan des missions</title>
+{% endblock %}
+
+{% block body %}
+    <div class="container py-4">
+        <h1 class="mb-4">Bilan des missions d'un agent</h1>
+
+        <form action="/mission/etat" method="post">
+            <div class="mb-3">
+                <label for="agent_id" class="form-label">Agent</label>
+                <select class="form-control" id="agent_id" name="agent_id" required>
+                    <option value="">Sélectionner l'agent de la mission</option>
+                    {% for agent in agents %}
+                        <option value="{{ agent.id }}" {% if agent_id is defined and agent.id == agent_id %}selected{% endif %}>
+                            {{ agent.nom }} {{ agent.prenom }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="dateDebut" class="form-label">Date de début</label>
+                <input type="date" class="form-control" id="dateDebut" name="dateDebut" value="{% if dateDebut %}{{ dateDebut }}{% endif %}">
+            </div>
+
+            <div class="mb-3">
+                <label for="dateFin" class="form-label">Date de fin</label>
+                <input type="date" class="form-control" id="dateFin" name="dateFin" value="{% if dateFin %}{{ dateFin }}{% endif %}">
+            </div>
+
+            <button type="submit" class="btn btn-success">Filtrer</button>
+            <a href="/mission/etat" class="btn btn-warning">Réinitialiser</a>
+            <a href="/mission/show" class="btn btn-outline-primary">Retour aux missions</a>
+        </form>
+        <br>
+
+        {% if missions | length >= 1 %}
+            <h2>
+                nombre de missions : <span class="text-danger">{{ bilan.nbrMissions }}</span>
+                - nombre total d'étapes : <span class="text-danger">{{ bilan.nbrEtapeTotal }}</span>
+            </h2>
+            <h2>
+                émission totale : <span class="text-danger">{{ bilan.tauxEmissionTotal }}</span> kg
+                - émission moyenne par mission : <span class="text-danger">{{ bilan.tauxEmissionMoyen }}</span> kg
+            </h2>
+            <br>
+
+            <table class="table table-hover">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>libellé</th>
+                        <th>(id)</th>
+                        <th>agent (id)</th>
+                        <th>date de début</th>
+                        <th>date de fin</th>
+                        <th>durée (jours)</th>
+                        <th>nombre d'étapes</th>
+                        <th>étapes liées</th>
+                        <th>taux d'émission / kg</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for mission in missions %}
+                        <tr>
+                            <td>{{ mission.libelleMission }}</td>
+                            <td>{{ mission.id }}</td>
+                            <td class="col-foreign-key">{{ mission.nomAgent }} {{ mission.prenomAgent }} ({{ mission.agent_id }})</td>
+                            <td>{{ mission.dateDebut }}</td>
+                            <td>{{ mission.dateFin }}</td>
+                            <td class="col-foreign-key">{{ mission.duree }}</td>
+                            <td>{{ mission.nbrEtape }}</td>
+                            <td class="col-foreign-key">{{ mission.nbrEtapesLiees }}</td>
+                            <td>{{ mission.tauxEmission }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <h2> Il n'y a aucune mission </h2>
+        {% endif %}
+    </div>
+{% endblock %}

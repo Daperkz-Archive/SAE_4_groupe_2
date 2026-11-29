@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    <title>Supprimer une mission</title>
+{% endblock %}
+
+{% block body %}
+    <h1>Suppression d'une mission impossible</h1>
+    <p>Mission : <strong>{{ mission.libelleMission }}</strong> (id : {{ mission.id }})</p>
+    <h2>Il y a <span class="text-danger">{{ etapes | length }}</span> étape(s) à supprimer</h2>
+    <br>
+    <ul>
+        {% for etape in etapes %}
+            <li class="mb-3">
+                n° d'ordre : {{ etape.numOrdre }} - distance en km : {{ etape.distanceKm }} - date de début : {{ etape.dateDebut }} -
+                <a href="/mission/delete?id={{ mission.id }}&id_etape={{ etape.id }}" class="btn btn-danger">supprimer</a>
+            </li>
+        {% endfor %}
+    </ul>
+    <a href="/mission/show" class="btn btn-warning">annuler</a>
+{% endblock %}
