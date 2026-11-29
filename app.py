@@ -60,6 +60,9 @@ def menu():
 #  agent - BELEBBAYDA Yassine
 # ==============================================================================
 
+# ==============================================================================
+# AGENT
+# ==============================================================================
 
 AGENT_SHOW_ROUTE = '/agent/show'
 AGENT_SHOW_PAGE = 'agent/show_agent.html'
@@ -75,7 +78,6 @@ AGENT_DELETE_ROUTE = '/agent/delete'
 AGENT_ETAT_ROUTE = '/agent/etat'
 AGENT_ETAT_PAGE = 'agent/etat_agent.html'
 
-
 @app.route(AGENT_SHOW_ROUTE, methods=["GET"])
 def agent_show():
 
@@ -84,25 +86,27 @@ def agent_show():
     sql = '''
         SELECT
             agent.id_agent AS id,
+            agent.nom_agent AS nom,
             agent.prenom_agent AS prenom,
             agent.adresse_agent AS adresse,
             agent.telephone_agent AS telephone,
             agent.salaire AS salaire,
-            agent.id_ville AS id_ville,
+            agent.ville_id AS id_ville,
             ville.libelle_ville AS ville,
             COUNT(mission.id_mission) AS nbr_missions
         FROM agent
         LEFT JOIN ville
-            ON ville.id_ville = agent.id_ville
+            ON ville.id_ville = agent.ville_id
         LEFT JOIN mission
-            ON mission.id_agent = agent.id_agent
+            ON mission.agent_id = agent.id_agent
         GROUP BY
             agent.id_agent,
+            agent.nom_agent,
             agent.prenom_agent,
             agent.adresse_agent,
             agent.telephone_agent,
             agent.salaire,
-            agent.id_ville,
+            agent.ville_id,
             ville.libelle_ville
         ORDER BY agent.id_agent;
     '''
@@ -115,7 +119,6 @@ def agent_show():
         agents=liste_agents
     )
 
-
 @app.route(AGENT_ADD_ROUTE, methods=["GET"])
 def agent_add():
 
@@ -125,7 +128,8 @@ def agent_add():
         SELECT
             id_ville AS id,
             libelle_ville AS nom
-        FROM ville;
+        FROM ville
+        ORDER BY libelle_ville;
     '''
 
     mycursor.execute(sql)
@@ -136,18 +140,17 @@ def agent_add():
         villes=villes
     )
 
-
 @app.route(AGENT_ADD_ROUTE, methods=["POST"])
 def valid_add_agent():
 
+    nom = request.form.get('nom') or None
     prenom = request.form.get('prenom') or None
     adresse = request.form.get('adresse') or None
     telephone = request.form.get('telephone') or None
     salaire = request.form.get('salaire') or None
     ville_id = request.form.get('ville_id') or None
 
-    if (not prenom or not adresse or
-            not telephone or not salaire or not ville_id):
+    if not all([nom, prenom, adresse, telephone, salaire, ville_id]):
         flash("Veuillez remplir tous les champs.", "alert-warning")
         return redirect(AGENT_ADD_ROUTE)
 
@@ -159,26 +162,24 @@ def valid_add_agent():
             raise ValueError
 
     except ValueError:
-        flash(
-            "Veuillez saisir un salaire et une ville valides.", "alert-warning"
-        )
+        flash("Veuillez saisir un salaire et une ville valides.", "alert-warning")
         return redirect(AGENT_ADD_ROUTE)
 
     mycursor = get_db().cursor()
 
     sql = '''
         INSERT INTO agent (
-            id_agent,
+            nom_agent,
             prenom_agent,
             adresse_agent,
             telephone_agent,
             salaire,
-            id_ville
+            ville_id
         )
-        VALUES (NULL, %s, %s, %s, %s, %s);
+        VALUES (%s, %s, %s, %s, %s, %s);
     '''
 
-    args = (prenom, adresse, telephone, salaire, ville_id)
+    args = (nom, prenom, adresse, telephone, salaire, ville_id)
 
     mycursor.execute(sql, args)
     get_db().commit()
@@ -187,13 +188,12 @@ def valid_add_agent():
 
     return redirect(AGENT_SHOW_ROUTE)
 
-
 @app.route(AGENT_EDIT_ROUTE, methods=["GET"])
 def edit_agent():
 
     agent_id = request.args.get('id')
 
-    if agent_id is None or not agent_id.isnumeric():
+    if not agent_id or not agent_id.isnumeric():
         flash("Identifiant agent invalide.", "alert-danger")
         return redirect(AGENT_SHOW_ROUTE)
 
@@ -202,11 +202,12 @@ def edit_agent():
     sql = '''
         SELECT
             id_agent AS id,
+            nom_agent AS nom,
             prenom_agent AS prenom,
             adresse_agent AS adresse,
             telephone_agent AS telephone,
             salaire AS salaire,
-            id_ville AS ville_id
+            ville_id AS ville_id
         FROM agent
         WHERE id_agent = %s;
     '''
@@ -222,7 +223,8 @@ def edit_agent():
         SELECT
             id_ville AS id,
             libelle_ville AS nom
-        FROM ville;
+        FROM ville
+        ORDER BY libelle_ville;
     '''
 
     mycursor.execute(sql)
@@ -239,18 +241,18 @@ def edit_agent():
 def valid_edit_agent():
 
     agent_id = request.form.get('id')
+    nom = request.form.get('nom') or None
     prenom = request.form.get('prenom') or None
     adresse = request.form.get('adresse') or None
     telephone = request.form.get('telephone') or None
     salaire = request.form.get('salaire') or None
     ville_id = request.form.get('ville_id') or None
 
-    if agent_id is None or not agent_id.isnumeric():
+    if not agent_id or not agent_id.isnumeric():
         flash("Identifiant agent invalide.", "alert-danger")
         return redirect(AGENT_SHOW_ROUTE)
 
-    if (not prenom or not adresse or
-            not telephone or not salaire or not ville_id):
+    if not all([nom, prenom, adresse, telephone, salaire, ville_id]):
         flash("Veuillez remplir tous les champs.", "alert-warning")
         return redirect(f"{AGENT_EDIT_ROUTE}?id={agent_id}")
 
@@ -262,24 +264,24 @@ def valid_edit_agent():
             raise ValueError
 
     except ValueError:
-        flash(
-            "Veuillez saisir un salaire et une ville valides.", "alert-warning"
-        )
+        flash("Veuillez saisir un salaire et une ville valides.", "alert-warning")
         return redirect(f"{AGENT_EDIT_ROUTE}?id={agent_id}")
 
     mycursor = get_db().cursor()
 
     sql = '''
         UPDATE agent SET
+            nom_agent = %s,
             prenom_agent = %s,
             adresse_agent = %s,
             telephone_agent = %s,
             salaire = %s,
-            id_ville = %s
+            ville_id = %s
         WHERE id_agent = %s;
     '''
 
     args = (
+        nom,
         prenom,
         adresse,
         telephone,
@@ -295,13 +297,12 @@ def valid_edit_agent():
 
     return redirect(AGENT_SHOW_ROUTE)
 
-
 @app.route(AGENT_DELETE_ROUTE, methods=["GET"])
 def delete_agent():
 
     agent_id = request.args.get('id')
 
-    if agent_id is None or not agent_id.isnumeric():
+    if not agent_id or not agent_id.isnumeric():
         flash("Identifiant agent invalide.", "alert-danger")
         return redirect(AGENT_SHOW_ROUTE)
 
@@ -310,7 +311,7 @@ def delete_agent():
     sql = '''
         SELECT COUNT(*) AS total
         FROM mission
-        WHERE id_agent = %s;
+        WHERE agent_id = %s;
     '''
 
     mycursor.execute(sql, (agent_id,))
@@ -335,7 +336,6 @@ def delete_agent():
 
     return redirect(AGENT_SHOW_ROUTE)
 
-
 @app.route(AGENT_ETAT_ROUTE, methods=["GET"])
 def agent_etat():
 
@@ -354,7 +354,7 @@ def agent_etat():
     villes = mycursor.fetchall()
 
     sql = '''
-        SELECT id_agent AS id, prenom_agent AS prenom
+        SELECT id_agent AS id, nom_agent AS nom, prenom_agent AS prenom
         FROM agent;
     '''
     mycursor.execute(sql)
@@ -364,7 +364,7 @@ def agent_etat():
     args = []
 
     if ville_id:
-        conditions.append("agent.id_ville = %s")
+        conditions.append("agent.ville_id = %s")
         args.append(ville_id)
 
     if agent_id:
@@ -380,13 +380,13 @@ def agent_etat():
         args.append(salaire_max)
 
     where_sql = ""
-
     if conditions:
         where_sql = "WHERE " + " AND ".join(conditions)
 
     sql = f'''
         SELECT
             agent.id_agent AS id,
+            agent.nom_agent AS nom,
             agent.prenom_agent AS prenom,
             agent.adresse_agent AS adresse,
             agent.telephone_agent AS telephone,
@@ -395,12 +395,13 @@ def agent_etat():
             COUNT(mission.id_mission) AS nbr_missions
         FROM agent
         LEFT JOIN ville
-            ON ville.id_ville = agent.id_ville
+            ON ville.id_ville = agent.ville_id
         LEFT JOIN mission
-            ON mission.id_agent = agent.id_agent
+            ON mission.agent_id = agent.id_agent
         {where_sql}
         GROUP BY
             agent.id_agent,
+            agent.nom_agent,
             agent.prenom_agent,
             agent.adresse_agent,
             agent.telephone_agent,
@@ -436,7 +437,7 @@ def agent_etat():
             COUNT(agent.id_agent) AS nombre_agents
         FROM agent
         LEFT JOIN ville
-            ON ville.id_ville = agent.id_ville
+            ON ville.id_ville = agent.ville_id
         {where_sql}
         GROUP BY ville.id_ville, ville.libelle_ville
         ORDER BY ville.libelle_ville;
@@ -450,10 +451,11 @@ def agent_etat():
             mission.id_mission AS id_mission,
             mission.libelle_mission AS libelle_mission,
             agent.id_agent AS agent_id,
+            agent.nom_agent AS nom_agent,
             agent.prenom_agent AS prenom_agent
         FROM mission
         INNER JOIN agent
-            ON agent.id_agent = mission.id_agent
+            ON agent.id_agent = mission.agent_id
         {where_sql}
         ORDER BY agent.id_agent, mission.id_mission;
     '''
