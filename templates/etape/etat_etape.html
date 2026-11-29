@@ -24,12 +24,12 @@
                     </select>
                 </div>
                 <div class="col-md-4">
-                    <label for="dateDebut" class="form-label">Étapes débutant à partir du</label>
-                    <input class="form-control" type="date" id="dateDebut" name="dateDebut" value="{{ filters.dateDebut }}">
+                    <label for="date_debut" class="form-label">Étapes débutant à partir du</label>
+                    <input class="form-control" type="date" id="date_debut" name="date_debut" value="{{ filters.date_debut }}">
                 </div>
                 <div class="col-md-4">
-                    <label for="dateFin" class="form-label">Étapes se terminant jusqu'au</label>
-                    <input class="form-control" type="date" id="dateFin" name="dateFin" value="{{ filters.dateFin }}">
+                    <label for="date_fin" class="form-label">Étapes se terminant jusqu'au</label>
+                    <input class="form-control" type="date" id="date_fin" name="date_fin" value="{{ filters.date_fin }}">
                 </div>
                 <div class="col-md-4">
                     <label for="transport_id" class="form-label">Type de transport</label>
@@ -138,7 +138,7 @@
                             <tr>
                                 <td>{{ etape.id_etape }}</td>
                                 <td>{{ etape.num_ordre }}</td>
-                                <td class="col-foreign-key">{{ etape.mission_id }}</td>
+                                <td class="col-foreign-key">{{ etape.mission_id }} - {{ etape.libelle_mission }}</td>
                                 <td>{{ etape.distance_km }}</td>
                                 <td>{{ etape.date_debut }}</td>
                                 <td>{{ etape.date_fin }}</td>

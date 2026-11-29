@@ -760,20 +760,6 @@ def valid_edit_etape():
         flash(message, 'alert-error')
         return redirect(ETAPE_SHOW_ROUTE)
 
-    if (num_ordre is not None and num_ordre.isnumeric()
-            and int(num_ordre) < 1):
-        message = "veuillez entrez une valeur supérieur à 1 pour num_ordre."
-        print(message)
-        flash(message, "alert-warning")
-        return redirect(f"{ETAPE_EDIT_ROUTE}?id={etape_id}")
-
-    if (distance_km is not None and distance_km.isnumeric() and
-            int(distance_km) < 1):
-        message = "veuillez entrez une valeur supérieur à 0 pour distance_km."
-        print(message)
-        flash(message, "alert-warning")
-        return redirect(f"{ETAPE_EDIT_ROUTE}?id={etape_id}")
-
     mycursor = get_db().cursor()
     sql = '''
         SELECT *
@@ -840,6 +826,12 @@ def valid_edit_etape():
 def delete_etape():
     etape_id = request.args.get('id')
 
+    if etape_id is None or not etape_id.isnumeric():
+        message = f"etape_id({etape_id}) n'est pas un entier"
+        print(message)
+        flash(message, 'alert-error')
+        return redirect(ETAPE_SHOW_ROUTE)
+
     mycursor = get_db().cursor()
     sql = '''
         DELETE FROM etape
@@ -886,8 +878,8 @@ def etat_etape() -> str:
     missions, transports, lieux = select_etape_options()
     filters = {
         'mission_id': '',
-        'dateDebut': '',
-        'dateFin': '',
+        'date_debut': '',
+        'date_fin': '',
         'transport_id': '',
         'lieu_id': '',
         'lieu_1_id': '',
@@ -907,7 +899,7 @@ def etat_etape() -> str:
 def select_etape_rapport(filters):
     params = (
         filters['mission_id'], filters['mission_id'],
-        filters['dateDebut'], filters['dateDebut'],
+        filters['date_debut'], filters['date_debut'],
         filters['dateFin'], filters['dateFin'],
         filters['transport_id'], filters['transport_id'],
         filters['lieu_id'], filters['lieu_id'],
@@ -973,22 +965,22 @@ def select_etape_rapport(filters):
 def valid_etat_etape():
     missions, transports, lieux = select_etape_options()
     mission_id = request.form.get('mission_id', '').strip()
-    date_debut = request.form.get('dateDebut', '').strip()
-    date_fin = request.form.get('dateFin', '').strip()
+    date_debut = request.form.get('date_debut', '').strip()
+    date_fin = request.form.get('date_fin', '').strip()
     transport_id = request.form.get('transport_id', '').strip()
     lieu_id = request.form.get('lieu_id', '').strip()
     lieu_1_id = request.form.get('lieu_1_id', '').strip()
     message = (
-        f"mission_id: {mission_id}, dateDebut: {date_debut}, "
-        f"dateFin: {date_fin}, transport_id: {transport_id}, "
+        f"mission_id: {mission_id}, date_debut: {date_debut}, "
+        f"date_fin: {date_fin}, transport_id: {transport_id}, "
         f"lieu_id: {lieu_id}, lieu_1_id: {lieu_1_id}"
     )
     flash(message, 'alert-info')
 
     filters = {
         'mission_id': mission_id,
-        'dateDebut': date_debut,
-        'dateFin': date_fin,
+        'date_debut': date_debut,
+        'date_fin': date_fin,
         'transport_id': transport_id,
         'lieu_id': lieu_id,
         'lieu_1_id': lieu_1_id,
