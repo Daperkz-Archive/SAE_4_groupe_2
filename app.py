@@ -1054,7 +1054,9 @@ def valid_add_etape():
     mission_id: str | None = request.form.get('mission_id')
 
     if date_debut and date_fin and date_fin < date_debut:
-        message = "La date de début doit être égale ou antérieur à la date de fin."
+        message = (
+            "La date de début doit être égale ou antérieur à la date de fin."
+        )
         print(message)
         flash(message, "alert-warning")
         return redirect(ETAPE_ADD_ROUTE)
@@ -1232,7 +1234,9 @@ def valid_edit_etape():
         return redirect(ETAPE_SHOW_ROUTE)
 
     if date_debut and date_fin and date_fin < date_debut:
-        message = "La date de début doit être égale ou antérieur à la date de fin."
+        message = (
+            "La date de début doit être égale ou antérieur à la date de fin."
+        )
         print(message)
         flash(message, "alert-warning")
         return redirect(ETAPE_SHOW_ROUTE)
