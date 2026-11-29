@@ -551,8 +551,8 @@ def valid_add_mission():
     libelle_mission = request.form.get('libelleMission')
     nbr_etape = request.form.get('nbrEtape') or None
     taux_emission = request.form.get('tauxEmission') or None
-    date_debut = request.form.get('dateDebut') or None
-    date_fin = request.form.get('dateFin') or None
+    date_debut = request.form.get('date_debut') or None
+    date_fin = request.form.get('date_fin') or None
     agent_id = request.form.get('agent_id')
 
     mycursor = get_db().cursor()
@@ -1123,6 +1123,13 @@ def valid_add_etape():
         mission_id
     )
     mycursor.execute(sql, args)
+
+    sql = '''
+        UPDATE mission
+        SET nbr_etape = nbr_etape + 1
+        WHERE id_mission = %s;
+    '''
+    mycursor.execute(sql, (mission_id,))
     get_db().commit()
 
     message = (
@@ -1314,11 +1321,34 @@ def delete_etape():
 
     mycursor = get_db().cursor()
     sql = '''
+        SELECT mission_id
+        FROM etape
+        WHERE id_etape = %s;
+    '''
+    mycursor.execute(sql, (etape_id,))
+    etape = mycursor.fetchone()
+
+    if etape is None:
+        message = f"étape d'id: {etape_id} introuvable"
+        print(message)
+        flash(message, 'alert-error')
+        return redirect(ETAPE_SHOW_ROUTE)
+
+    mission_id = etape['mission_id']
+
+    sql = '''
         DELETE FROM etape
         WHERE id_etape=%s;
     '''
     args = (etape_id,)
     mycursor.execute(sql, args)
+
+    sql = '''
+        UPDATE mission
+        SET nbr_etape = nbr_etape - 1
+        WHERE id_mission = %s;
+    '''
+    mycursor.execute(sql, (mission_id,))
     get_db().commit()
 
     message = f"Suppression de l\'étape d\'id: {etape_id}"
